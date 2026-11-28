@@ -1,0 +1,311 @@
+---
+synthetic: true
+doc_id: SYN-05
+version: "1.0"
+---
+FICTIONAL DOCUMENT - not real-world information
+
+INCIDENT REPORT 014: QUILL DISPATCH DELAY
+
+1. REPORT STATUS
+
+This is an invented incident account for the fictional Quill Dispatch service.
+All organizations, operational events, people, and commitments in this report
+are fictional. The report describes a delay in releasing already accepted
+print packets to a laboratory's dispatch station. It is not an account of a
+real outage and must not be used as operational guidance for a real service.
+
+The incident date was 18 September 2026. Times in this report use UTC throughout.
+The affected environment was the Quill North demonstration workspace. The
+service continued accepting packet submissions while dispatch confirmations
+were delayed. No packet was reported lost, and the investigation found no
+evidence that a packet crossed a workspace boundary. Those observations do not
+mean the service met its normal delivery expectation during the incident.
+
+This report separates symptoms, observations, technical explanation, and
+follow-up ownership. A person named in the timeline is not necessarily the
+owner of a corrective action. Similarly, the first suspected explanation is
+not the final root cause. Readers preparing a summary should use the final
+analysis and the assignment section rather than reconstructing responsibility
+from whichever name appears first.
+
+2. CUSTOMER EFFECT
+
+The visible symptom was a growing interval between packet acceptance and a
+dispatch confirmation. Operators could still open packet details and inspect
+the accepted content. Some operators repeated submissions because they
+interpreted the missing confirmation as evidence that acceptance had failed.
+That behavior increased the work waiting for release, although it did not
+create the original service defect.
+
+The affected population consisted of 37 accepted packets in the Quill North
+demonstration workspace. Of those, 11 were submitted again under new client
+references. The investigation treated those repeat submissions as separate
+accepted packets, not as an unexplained increase in the original packet count.
+The service did not automatically merge them because a new reference normally
+expresses a new customer request.
+
+The customer support account distinguished acceptance from dispatch. It did
+not describe the entire service as unavailable: submission and read-only views
+were working. It also did not claim that a responsive details screen proved
+the dispatch path healthy. The two observations concerned different parts of
+the workflow and needed separate explanations.
+
+3. EXPECTED WORKFLOW
+
+A client submits a packet with a stable client reference. The acceptance path
+validates its content, writes a packet record, and places its identifier in
+the dispatch queue. A worker obtains a release lease, sends the packet to the
+station adapter, and waits for an acknowledgment. The station adapter's
+acknowledgment is the point at which the service records a dispatch
+confirmation visible to operators.
+
+An accepted packet is therefore durable before its dispatch confirmation
+exists. If a client loses an acceptance response, the client should inspect
+its original reference rather than submit an unrelated reference immediately.
+During this incident, the operator interface did not explain that distinction
+well enough. The report treats that interface weakness as a contributing
+factor rather than as the defect that stalled the worker.
+
+Normal queue observation uses the oldest waiting packet as well as the total
+queue length. A quiet queue can still contain a severely delayed packet,
+while a large queue can be moving normally during a planned exercise. The
+demonstration dashboard displayed both measures, but the notification rule
+considered queue length alone before this incident.
+
+4. DETECTION AND COMMUNICATION
+
+The first human report described a packet that remained accepted without
+progressing to confirmed dispatch. The duty engineer checked that report
+against the station adapter's local receipt list. The adapter had no matching
+receipt, so the investigation focused on release rather than on a delayed
+refresh of the operator's browser.
+
+The incident channel was quill-014-room. The coordinator kept the channel
+focused on observations and decisions rather than asking every participant
+to repeat their current theory. Changes to the station adapter and dispatch
+worker were recorded separately so the team could distinguish a recovery
+action from an unrelated diagnostic experiment.
+
+Support messages asked operators not to submit the same packet again under
+a new reference. The message explained that the acceptance record was still
+present and that the team was restoring release of waiting work. It avoided
+promising a recovery time before the worker's behavior had been observed
+after intervention. No financial compensation commitment was made in the
+incident channel.
+
+5. TIMELINE
+
+09:06 - The first packet affected by the stalled release path was accepted.
+The packet remained readable in the operator console.
+
+09:12 - Support received the first report of an accepted packet with no
+dispatch confirmation.
+
+09:16 - Duty engineer Ivo Sen confirmed that queue age was increasing while
+the station adapter had no matching receipt.
+
+09:21 - Incident coordinator Mara Pell opened quill-014-room and asked
+operators to stop repeat submissions under new references.
+
+09:29 - The team compared worker lease records with queue entries. Several
+waiting packets had release leases that were not becoming available again.
+
+09:34 - The coordinator approved a pause on new dispatch leases. Packet
+acceptance and read-only access remained enabled.
+
+09:41 - The duty engineer invalidated the affected leases using the guarded
+maintenance procedure and restarted one dispatch worker.
+
+09:47 - The station adapter acknowledged the first packet released after
+the intervention.
+
+10:02 - The queue returned to its normal age range. The coordinator began
+the observation period rather than declaring closure immediately.
+
+10:18 - The observation period ended without renewed lease accumulation.
+The coordinator declared the customer-facing incident resolved.
+
+The customer-facing delay window was 09:06 to 10:02 UTC, or 56 minutes.
+The incident coordination period continued until 10:18 UTC. Those intervals
+describe different milestones; the later resolution announcement does not
+move the first affected acceptance time or the time the queue normalized.
+
+6. INVESTIGATION RECORD
+
+The team first checked whether the station adapter was refusing a valid
+packet. That hypothesis was plausible because a confirmation was missing,
+but the adapter logs contained no attempted delivery for the waiting work.
+A healthy adapter did not by itself identify the defect, yet it ruled out
+one proposed location for the failed handoff.
+
+The next check compared queue order with lease ownership. Waiting packets
+were not advancing even though their nominal lease duration had passed.
+Restarting the console would not have changed that durable state. The
+investigators therefore retained the lease records before applying the
+guarded maintenance procedure, so the intervention would not destroy the
+evidence needed for an explanation.
+
+One diagnostic note proposed that an unusually large packet had blocked the
+worker. The retained records did not support that account: small packets
+showed the same release behavior. The final explanation does not attribute
+the incident to payload size. This report preserves the rejected hypothesis
+because it appeared in an early handover and could otherwise be repeated
+as if it were a confirmed finding.
+
+The worker restart was useful only after the affected durable leases were
+invalidated. Restarting another process against the same blocked records
+would have reproduced the stall. That distinction matters for follow-up:
+the permanent repair must correct lease-state handling rather than merely
+automate process restarts.
+
+7. RECOVERY AND VALIDATION
+
+The guarded maintenance procedure required a named incident, the affected
+workspace, and a saved list of leases. It did not authorize a broad deletion
+of all service leases. The duty engineer applied it only to records covered
+by the investigation, then started a single worker to observe whether
+dispatch resumed without producing duplicate station deliveries.
+
+The first post-intervention acknowledgment was evidence that the release
+path could make progress again. It was not enough to prove the entire
+backlog had cleared. The team continued checking the oldest waiting packet
+and compared confirmed packet identifiers against the station receipt list.
+The normal queue-age range returned before the observation period ended.
+
+Validation also checked workspace isolation and packet content. The team
+found no mismatched workspace identifiers and no altered measurement
+attachments in the retained sample. These checks support the report's
+limited statement that no crossing or content alteration was found. They
+are not a claim that every conceivable failure mode was exhaustively
+tested during an operational incident.
+
+Repeat submissions were reviewed with the demonstration operators after
+normal release resumed. The coordinator did not silently delete records
+merely because two client references looked similar. Each disposition was
+recorded so an operator could explain why an accepted packet was kept or
+withdrawn. That cleanup was separate from restoring the worker's progress.
+
+7A. IMPACT ACCOUNTING
+
+The impact worksheet used accepted packet identifiers as its counting unit.
+A browser refresh did not create another accepted packet, while a repeated
+submission under a new client reference did. The support team checked those
+distinctions against the acceptance journal before publishing the count.
+Without that check, a list of repeated operator complaints could have been
+mistaken for a list of separate affected packets.
+
+The worksheet also distinguished delay from loss. A packet present in the
+acceptance journal and later confirmed by the station was delayed. The
+investigators would have needed a different account for a packet whose
+accepted content could no longer be found. No such loss was established
+by the reviewed records, so the report does not assign a lost-packet total
+based merely on the absence of an early confirmation.
+
+The 56-minute delay window describes the span between the first affected
+acceptance and return to the normal queue-age range. It is not a claim
+that each of the 37 packets waited exactly 56 minutes. Packets entered
+the system at different times, and the report does not list their
+individual waiting durations. A later analyst would need the packet-level
+worksheet to calculate that distribution.
+
+The station's receipt list was used to corroborate successful release.
+The list did not explain why an earlier lease had remained active.
+Conversely, the lease records explained blocked authority but could not
+alone prove that a physical station had accepted the packet after recovery.
+The investigation needed both records because they described different
+boundaries in the same workflow.
+
+The accounting review retained its uncertainty notes. A support message
+without a packet reference could help identify a symptom, but it was
+not silently assigned to a random journal entry to make the worksheet
+look complete. That discipline kept the incident's reported scope tied
+to evidence rather than to a plausible narrative assembled after recovery.
+
+8. ROOT CAUSE AND CONTRIBUTING FACTORS
+
+The root cause was a lease-renewal comparison that mixed milliseconds with
+seconds after a dispatch-worker configuration reload. The comparison made
+expired leases appear active, preventing waiting packets from acquiring
+new release leases. This was a service-side state-handling defect, not
+a station-adapter failure or a shortage of client request capacity.
+
+The defect was introduced in the fictional worker build quill-worker-6.8.
+Its configuration reload path received less coverage than its startup
+path. A test using a newly started worker therefore did not exercise the
+same comparison that ran after the configuration changed. The follow-up
+test must cross that reload boundary instead of repeating only a clean
+startup scenario.
+
+Two contributing factors increased the customer effect. First, the queue
+notification considered packet count without considering the age of the
+oldest waiting packet. Second, the operator interface made acceptance and
+dispatch confirmation look too similar. Neither factor explains why the
+leases remained blocked, but both delayed a clear understanding of the
+symptom or encouraged additional submissions.
+
+The report does not identify operator negligence as the root cause.
+Operators acted on the information the interface presented. The corrective
+work therefore includes clearer state labels alongside the technical
+repair. Changing a support message alone would not prevent another
+milliseconds-versus-seconds comparison defect.
+
+9. WHAT WENT WELL AND WHAT DID NOT
+
+Preserved lease records allowed the team to distinguish the repairable
+state defect from the first adapter hypothesis. Keeping acceptance and
+read-only access available also let support confirm that customer packets
+were still present. The coordinator's request to stop new references
+reduced confusion while leaving the original evidence intact.
+
+The team lost time discussing queue count without checking age. Some
+participants also used "sent" to mean accepted and others used it to mean
+acknowledged by the station. That vocabulary mismatch complicated the
+handover. Future incident notes must name the actual state rather than
+using a shorthand that hides which boundary has been crossed.
+
+The existing rollback note did not describe whether durable lease records
+would survive a worker rollback. A rollback could therefore restore old
+code without releasing already blocked work. The updated note must
+describe both code state and record state, and it must identify the
+guarded procedure rather than suggest unrestricted database edits.
+
+10. CORRECTIVE ACTION OWNERSHIP
+
+Nila Desai is the accountable owner of the permanent lease-renewal repair.
+The target completion date is 25 September 2026. Completion requires a
+unit-consistency fix, a regression check that reloads configuration while
+a lease expires, and an updated guarded-recovery note. A successful worker
+restart by itself does not satisfy this action.
+
+Ivo Sen remains the recorded recovery executor, and Mara Pell remains the
+incident coordinator. Neither role replaces Nila Desai's ownership of the
+permanent repair. The distinction is deliberate: the person who restored
+service during an incident need not be the person accountable for
+finishing the follow-up engineering work.
+
+The Operator Experience group owns clarification of the acceptance and
+dispatch labels. The Service Observability group owns the oldest-packet-age
+notification. These are separate actions with separate evidence of
+completion. This report does not specify their individual assignees or
+target completion dates, and readers must not copy the permanent repair's
+date onto those actions.
+
+11. CLOSURE EVIDENCE AND LIMITS
+
+Before the permanent repair is considered complete, a reviewer who did
+not implement the fix must inspect the reload regression result and
+the recovery note. The record must show the time unit used on each side
+of the comparison. A general statement that "lease tests passed" is not
+enough to establish that the specific boundary was covered.
+
+The incident report can be finalized before every follow-up task is
+finished, provided unresolved actions remain visible in the tracking
+record. Finalization means the account of the incident has been checked;
+it does not turn every planned improvement into a completed change.
+Future summaries must preserve that distinction.
+
+This document does not state a refund amount, an external customer name,
+or the eventual completion date of the repair. It records a target date,
+not proof that the work met it. Any later claim about completion requires
+new evidence rather than an inference from the incident's resolved state.

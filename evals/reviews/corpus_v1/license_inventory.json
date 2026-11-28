@@ -1,0 +1,109 @@
+[
+  {
+    "retrieved_at_utc": "2026-11-28T16:51:33.127363+00:00",
+    "resolved_url": "https://raw.githubusercontent.com/google/styleguide/8bdadbb0732b387aaa26f553dd9033484d1a2071/LICENSE",
+    "filename": "PUB-02-LICENSE.txt",
+    "path": "evals/fixtures/licenses/PUB-02-LICENSE.txt",
+    "source_url": "https://raw.githubusercontent.com/google/styleguide/8bdadbb0732b387aaa26f553dd9033484d1a2071/LICENSE",
+    "bytes": 19467,
+    "sha256": "e6bc9e9c474700b708f568bac9e5a8a9bcb2b1dad53442f5ba449fcb848b8e76",
+    "counts_for_retrieval": false
+  },
+  {
+    "retrieved_at_utc": "2026-11-28T16:51:33.481531+00:00",
+    "resolved_url": "https://raw.githubusercontent.com/OAI/OpenAPI-Specification/42a9e3d4eddade52363a5c4fac852e80681c2fe5/LICENSE",
+    "filename": "PUB-03-LICENSE.txt",
+    "path": "evals/fixtures/licenses/PUB-03-LICENSE.txt",
+    "source_url": "https://raw.githubusercontent.com/OAI/OpenAPI-Specification/42a9e3d4eddade52363a5c4fac852e80681c2fe5/LICENSE",
+    "bytes": 11345,
+    "sha256": "4948367c65e1ce06690e2cadc6e86fce1a6a6db55ef874ce4b78c0f472ce5f13",
+    "counts_for_retrieval": false
+  },
+  {
+    "retrieved_at_utc": "2026-11-28T16:51:33.850457+00:00",
+    "resolved_url": "https://raw.githubusercontent.com/PagerDuty/incident-response-docs/464fc9d3e47e19e9d8da17cec1a41dc09624e95a/LICENSE",
+    "filename": "PUB-05-06-LICENSE.txt",
+    "path": "evals/fixtures/licenses/PUB-05-06-LICENSE.txt",
+    "source_url": "https://raw.githubusercontent.com/PagerDuty/incident-response-docs/464fc9d3e47e19e9d8da17cec1a41dc09624e95a/LICENSE",
+    "bytes": 11391,
+    "sha256": "6690be8fcee2e7edd0c4c21c299284282c0664a8293d6082ed6f21f913a1c0c4",
+    "counts_for_retrieval": false
+  },
+  {
+    "retrieved_at_utc": "2026-11-28T16:51:34.175864+00:00",
+    "resolved_url": "https://raw.githubusercontent.com/OWASP/ASVS/5cf9b032440be53ce345ab3c130fda46ba1ce7a2/LICENSE.md",
+    "filename": "PUB-07-LICENSE.md",
+    "path": "evals/fixtures/licenses/PUB-07-LICENSE.md",
+    "source_url": "https://raw.githubusercontent.com/OWASP/ASVS/5cf9b032440be53ce345ab3c130fda46ba1ce7a2/LICENSE.md",
+    "bytes": 20138,
+    "sha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+    "counts_for_retrieval": false
+  },
+  {
+    "retrieved_at_utc": "2026-11-28T16:51:34.545722+00:00",
+    "resolved_url": "https://raw.githubusercontent.com/OWASP/ASVS/d31389d213b320cc2ef0cb1c30792cc80104d8ff/LICENSE.md",
+    "filename": "PUB-08-LICENSE.md",
+    "path": "evals/fixtures/licenses/PUB-08-LICENSE.md",
+    "source_url": "https://raw.githubusercontent.com/OWASP/ASVS/d31389d213b320cc2ef0cb1c30792cc80104d8ff/LICENSE.md",
+    "bytes": 240,
+    "sha256": "7054918c5fd71bdbb5930e900181b66f7a0a8fe301a01e95252870c151fd6847",
+    "counts_for_retrieval": false
+  },
+  {
+    "retrieved_at_utc": "2026-11-28T16:51:34.894238+00:00",
+    "resolved_url": "https://raw.githubusercontent.com/langchain-ai/docs/ba020fb8603ab6480628cad12ef7605a36f89f21/LICENSE",
+    "filename": "PUB-10-LICENSE.txt",
+    "path": "evals/fixtures/licenses/PUB-10-LICENSE.txt",
+    "source_url": "https://raw.githubusercontent.com/langchain-ai/docs/ba020fb8603ab6480628cad12ef7605a36f89f21/LICENSE",
+    "bytes": 1066,
+    "sha256": "98af1351ea856e008c835bc89a312905960a318072f950732bf346c741027c7d",
+    "counts_for_retrieval": false
+  },
+  {
+    "retrieved_at_utc": "2026-11-28T16:52:32.288403+00:00",
+    "resolved_url": "https://creativecommons.org/licenses/by-sa/3.0/legalcode.en",
+    "filename": "CC-BY-SA-3.0-legalcode.html",
+    "path": "evals/fixtures/licenses/CC-BY-SA-3.0-legalcode.html",
+    "source_url": "https://creativecommons.org/licenses/by-sa/3.0/legalcode.en",
+    "bytes": 54910,
+    "sha256": "bf1b928e033ecefe51b1d3727afd97e952147bcccd0432395a440339da490906",
+    "counts_for_retrieval": false
+  },
+  {
+    "retrieved_at_utc": "2026-11-28T16:52:56.043832+00:00",
+    "resolved_url": "https://creativecommons.org/licenses/by-sa/3.0/legalcode.txt",
+    "filename": "CC-BY-SA-3.0-legalcode.txt",
+    "path": "evals/fixtures/licenses/CC-BY-SA-3.0-legalcode.txt",
+    "source_url": "https://creativecommons.org/licenses/by-sa/3.0/legalcode.txt",
+    "bytes": 22240,
+    "sha256": "3f941b3b89cf7b8370ceb83cc76d2120d471b58735d8ca60238a751a48d7f72f",
+    "counts_for_retrieval": false
+  },
+  {
+    "filename": "PUB-01-public-domain-notice.txt",
+    "path": "evals/fixtures/licenses/PUB-01-public-domain-notice.txt",
+    "source_doc_id": "PUB-01",
+    "source_location": "Copyright",
+    "bytes": 73,
+    "sha256": "3220a2768766ff967b3d223847c371bcf3c9728d9fcef49b41330368763ddd4d",
+    "counts_for_retrieval": false
+  },
+  {
+    "filename": "PUB-04-IETF-Trust-notice.txt",
+    "path": "evals/fixtures/licenses/PUB-04-IETF-Trust-notice.txt",
+    "source_doc_id": "PUB-04",
+    "source_location": "Copyright Notice",
+    "bytes": 688,
+    "sha256": "0cde83c364a85742ad16281ad8d4169987f04ad10b55f2c8a88979a26f12e59c",
+    "counts_for_retrieval": false
+  },
+  {
+    "filename": "PUB-09-NIST-notice.txt",
+    "path": "evals/fixtures/licenses/PUB-09-NIST-notice.txt",
+    "source_doc_id": "PUB-09",
+    "source_location": "physical PDF page 3",
+    "bytes": 3046,
+    "sha256": "dec8d76fce0065b8ee52bbfdb77bae6faad01d828763d6684ef3274f4faa7282",
+    "counts_for_retrieval": false
+  }
+]

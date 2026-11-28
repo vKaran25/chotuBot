@@ -1,0 +1,140 @@
+{
+  "verified_at_utc": "2026-11-28T17:09:02.164795+00:00",
+  "verification": "File integrity, structure, size, fictional labels, and actual app extraction only. No model evaluation.",
+  "ledger_entries": 596,
+  "documents": [
+    {
+      "doc_id": "SYN-01",
+      "filename": "qa-policy-defect-codes.md",
+      "path": "evals/fixtures/synthetic/qa-policy-defect-codes.md",
+      "synthetic": true,
+      "counts_for_retrieval": true,
+      "bytes": 8111,
+      "words": 1253,
+      "approximate_target_words": 1200,
+      "sha256": "4ef3b860b5428947fcc644dedc0e2599d5d5faea49074be76654731a129c6075",
+      "pages": null,
+      "status": "awaiting_owner_synthetic_review"
+    },
+    {
+      "doc_id": "SYN-02-V1.2",
+      "filename": "meridian-spec-v1.2.md",
+      "path": "evals/fixtures/synthetic/meridian-spec-v1.2.md",
+      "synthetic": true,
+      "counts_for_retrieval": true,
+      "bytes": 9428,
+      "words": 1405,
+      "approximate_target_words": 1500,
+      "sha256": "cb4dd2dd62522392fa2682efc64ee7e87e37720247c3ba3af6107bde068a263d",
+      "pages": null,
+      "status": "awaiting_owner_synthetic_review"
+    },
+    {
+      "doc_id": "SYN-02-V2.0",
+      "filename": "meridian-spec-v2.0.md",
+      "path": "evals/fixtures/synthetic/meridian-spec-v2.0.md",
+      "synthetic": true,
+      "counts_for_retrieval": true,
+      "bytes": 9923,
+      "words": 1456,
+      "approximate_target_words": 1500,
+      "sha256": "7aa48d1d2167b7aa041a3120623d1bc5d282a86b264e28c52afe971dc557e902",
+      "pages": null,
+      "status": "awaiting_owner_synthetic_review"
+    },
+    {
+      "doc_id": "SYN-03",
+      "filename": "atlas-api-reference.pdf",
+      "path": "evals/fixtures/synthetic/atlas-api-reference.pdf",
+      "synthetic": true,
+      "counts_for_retrieval": true,
+      "bytes": 25583,
+      "words": 3227,
+      "approximate_target_words": 3500,
+      "sha256": "033249da015f51de09b20e7570998c3efb8905d79c84dcd0d9c2486bfaa0fb0d",
+      "pages": 9,
+      "status": "awaiting_owner_synthetic_review",
+      "characters_per_page": [
+        {
+          "page": 1,
+          "characters": 2524
+        },
+        {
+          "page": 2,
+          "characters": 2464
+        },
+        {
+          "page": 3,
+          "characters": 2283
+        },
+        {
+          "page": 4,
+          "characters": 2149
+        },
+        {
+          "page": 5,
+          "characters": 2162
+        },
+        {
+          "page": 6,
+          "characters": 2099
+        },
+        {
+          "page": 7,
+          "characters": 2763
+        },
+        {
+          "page": 8,
+          "characters": 3707
+        },
+        {
+          "page": 9,
+          "characters": 2196
+        }
+      ]
+    },
+    {
+      "doc_id": "SYN-04",
+      "filename": "helios-architecture-guide.md",
+      "path": "evals/fixtures/synthetic/helios-architecture-guide.md",
+      "synthetic": true,
+      "counts_for_retrieval": true,
+      "bytes": 39821,
+      "words": 5847,
+      "approximate_target_words": 6000,
+      "sha256": "bec4dbee2c09ea2460038c1cc4bbec985095eb8aa072319bf93751e56441cd38",
+      "pages": null,
+      "status": "awaiting_owner_synthetic_review"
+    },
+    {
+      "doc_id": "SYN-05",
+      "filename": "incident-report-014.txt",
+      "path": "evals/fixtures/synthetic/incident-report-014.txt",
+      "synthetic": true,
+      "counts_for_retrieval": true,
+      "bytes": 16237,
+      "words": 2401,
+      "approximate_target_words": 2500,
+      "sha256": "2f900cd7024b0e5778f85487142023e15c925ab696db946bbaf84defd5e41f87",
+      "pages": null,
+      "status": "awaiting_owner_synthetic_review"
+    },
+    {
+      "doc_id": "SYN-06",
+      "filename": "project-notes-lookalikes.md",
+      "path": "evals/fixtures/synthetic/project-notes-lookalikes.md",
+      "synthetic": true,
+      "counts_for_retrieval": true,
+      "bytes": 9643,
+      "words": 1499,
+      "approximate_target_words": 1500,
+      "sha256": "13211dadccd5b63c14cd6b7dab4e5d633f4308a5b181728b23b4629859a45959",
+      "pages": null,
+      "status": "awaiting_owner_synthetic_review"
+    }
+  ],
+  "supporting_files_not_for_retrieval": [
+    "evals/fixtures/synthetic/atlas-api-reference.source.md",
+    "evals/fixtures/synthetic/_facts_ledger.md"
+  ]
+}

@@ -1,0 +1,6 @@
+/public/** -text
+/synthetic/** -text
+/negative/** -text
+/licenses/** -text
+/MANIFEST.json -text
+/.gitattributes -text

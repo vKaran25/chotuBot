@@ -1,0 +1,13 @@
+{
+  "recorded_at_utc": "2026-11-28T18:34:30.8350424Z",
+  "reviewer": "repository owner, user in this session",
+  "user_message_verbatim": "Opens correctly; freeze it",
+  "scope": "Checkpoint 3 confirmation and authorization for the owner to freeze this corpus. No question approval.",
+  "docx_opening_check": "Owner reports that the DOCX opens correctly in a local viewer.",
+  "version_rule": "Explained before confirmation: changing registered fixtures or the manifest after freezing requires a new corpus version.",
+  "manifest_sha256": "793a38b73af6827be5669bc4efd34b6ba53944f8975471eef02130ca1d792445",
+  "docx_sha256": "d79aeaaed17f6a9e16c11ecdfa950139ca25fc150372f99004d9f92928138960",
+  "planned_tag": "corpus-v1-frozen",
+  "git_freeze_completed": false,
+  "git_freeze_note": "Confirmation was recorded before the owner runs the commit/tag commands. The actual Git tag determines frozen status."
+}

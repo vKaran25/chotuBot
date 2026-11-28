@@ -1,0 +1,89 @@
+{
+  "generated_at_utc": "2026-11-28T18:26:02.948226+00:00",
+  "documents": [
+    {
+      "doc_id": "NEG-01",
+      "filename": "unsupported-format.docx",
+      "path": "evals/fixtures/negative/unsupported-format.docx",
+      "bytes": 1802,
+      "sha256": "d79aeaaed17f6a9e16c11ecdfa950139ca25fc150372f99004d9f92928138960",
+      "pages": null,
+      "words": 26,
+      "counts_for_retrieval": false,
+      "expected_rejection": {
+        "http_status": 415,
+        "code": "unsupported_file_type"
+      },
+      "observed_rejection": {
+        "http_status": 415,
+        "code": "unsupported_file_type",
+        "message": "Only .pdf, .md and .txt files are supported."
+      },
+      "structural_checks": {
+        "zip_crc": "ok",
+        "xml_parts": 5,
+        "relationships": "internal and resolved",
+        "words": 26,
+        "visual_render": "not available here; owner should open in a local Word-compatible viewer",
+        "validity": "minimal self-contained OPC/WordprocessingML package structurally checked"
+      },
+      "generated_at_utc": "2026-11-28T18:26:02.948226+00:00"
+    },
+    {
+      "doc_id": "NEG-02",
+      "filename": "scanned-image-only.pdf",
+      "path": "evals/fixtures/negative/scanned-image-only.pdf",
+      "bytes": 295677,
+      "sha256": "90d37a1e35c0102b8abccf268d0fb6589a1c4f030031b7c415cbc3fceba00aa6",
+      "pages": 1,
+      "words": 0,
+      "counts_for_retrieval": false,
+      "expected_rejection": {
+        "http_status": 422,
+        "code": "no_extractable_text"
+      },
+      "observed_rejection": {
+        "http_status": 422,
+        "code": "no_extractable_text",
+        "message": "The PDF has no text layer (scanned PDFs are not supported)."
+      },
+      "structural_checks": {
+        "rasterized_from_doc_id": "SYN-03",
+        "source_page": 1,
+        "source_sha256": "033249da015f51de09b20e7570998c3efb8905d79c84dcd0d9c2486bfaa0fb0d",
+        "raster_dpi": 150,
+        "raster_sha256": "9531064fe512066690f72d15e55fd90e1ce90e64d218b45521e89c7735d2e40b",
+        "image_objects": 1,
+        "extracted_characters_per_page": [
+          0
+        ],
+        "text_painting_operators": 0
+      },
+      "generated_at_utc": "2026-11-28T18:26:02.948226+00:00"
+    },
+    {
+      "doc_id": "NEG-03",
+      "filename": "malformed.pdf",
+      "path": "evals/fixtures/negative/malformed.pdf",
+      "bytes": 66,
+      "sha256": "625c2eda3098daa0ee0c9886195c056f50bef44a6eea3c4813ac0f29e2b9f6c2",
+      "pages": null,
+      "words": null,
+      "counts_for_retrieval": false,
+      "expected_rejection": {
+        "http_status": 422,
+        "code": "unreadable_pdf"
+      },
+      "observed_rejection": {
+        "http_status": 422,
+        "code": "unreadable_pdf",
+        "message": "The PDF could not be read."
+      },
+      "structural_checks": {
+        "pdf_header": "present",
+        "structure": "deliberately truncated; missing completed object tree and trailer"
+      },
+      "generated_at_utc": "2026-11-28T18:26:02.948226+00:00"
+    }
+  ]
+}

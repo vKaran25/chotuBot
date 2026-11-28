@@ -1,0 +1,303 @@
+{
+  "word_count_method": "Python str.split() on the entire UTF-8 source, including markup; PDF text counted after extraction.",
+  "stop_threshold": "More than 20% deviation from owner's approximate word counts; NIST must have 36 pages.",
+  "documents": [
+    {
+      "retrieved_at_utc": "2026-11-28T16:50:05.541611+00:00",
+      "resolved_url": "https://raw.githubusercontent.com/python/peps/c245830396106da832e7761e2a57cfec2265946e/peps/pep-0008.rst",
+      "content_type": "text/plain; charset=utf-8",
+      "etag": "\"0d3522054ef06859894f3a050c75840165467216be5e0a1f333530f14eecf9d1\"",
+      "last_modified": null,
+      "doc_id": "PUB-01",
+      "filename": "pep-0008.txt",
+      "path": "evals/fixtures/public/pep-0008.txt",
+      "source_url": "https://raw.githubusercontent.com/python/peps/c245830396106da832e7761e2a57cfec2265946e/peps/pep-0008.rst",
+      "bytes": 50796,
+      "sha256": "6028935c6cb2c674d5f4d512c7ba6ce2923713b1c47ce1a78adc690db817fc5d",
+      "words": 7153,
+      "expected_approximate_words": 7153
+    },
+    {
+      "retrieved_at_utc": "2026-11-28T16:50:05.888926+00:00",
+      "resolved_url": "https://raw.githubusercontent.com/google/styleguide/8bdadbb0732b387aaa26f553dd9033484d1a2071/pyguide.md",
+      "content_type": "text/plain; charset=utf-8",
+      "etag": "\"aae33f1790e4fe6a22788f87c2a52cd0b2a46378d5419988325d1667aeefffe6\"",
+      "last_modified": null,
+      "doc_id": "PUB-02",
+      "filename": "google-python-style-guide.md",
+      "path": "evals/fixtures/public/google-python-style-guide.md",
+      "source_url": "https://raw.githubusercontent.com/google/styleguide/8bdadbb0732b387aaa26f553dd9033484d1a2071/pyguide.md",
+      "bytes": 117441,
+      "sha256": "45ad9731b1142f97ce010942c1ae21f0d921b77b1d17a867e12a4b4fabfb4419",
+      "words": 15138,
+      "expected_approximate_words": 15138
+    },
+    {
+      "retrieved_at_utc": "2026-11-28T16:50:06.266691+00:00",
+      "resolved_url": "https://raw.githubusercontent.com/OAI/OpenAPI-Specification/42a9e3d4eddade52363a5c4fac852e80681c2fe5/versions/3.1.0.md",
+      "content_type": "text/plain; charset=utf-8",
+      "etag": "\"a84fc0a4157b70753498ba8b4a8d2b7788f7f19ffb95caa607554885f6e7e5c3\"",
+      "last_modified": null,
+      "doc_id": "PUB-03",
+      "filename": "openapi-3.1.0.md",
+      "path": "evals/fixtures/public/openapi-3.1.0.md",
+      "source_url": "https://raw.githubusercontent.com/OAI/OpenAPI-Specification/42a9e3d4eddade52363a5c4fac852e80681c2fe5/versions/3.1.0.md",
+      "bytes": 131397,
+      "sha256": "3b84a5436c2ec7949aebc43d8eb09c658109e5172a5e7889f694a2c6d475e517",
+      "words": 15816,
+      "expected_approximate_words": 15814
+    },
+    {
+      "retrieved_at_utc": "2026-11-28T16:50:06.671342+00:00",
+      "resolved_url": "https://www.rfc-editor.org/rfc/rfc9457.txt",
+      "content_type": "text/plain;charset=utf-8",
+      "etag": "W/\"421ba0156890835bd0f3e88a7644a85c\"",
+      "last_modified": null,
+      "doc_id": "PUB-04",
+      "filename": "rfc-9457.txt",
+      "path": "evals/fixtures/public/rfc-9457.txt",
+      "source_url": "https://www.rfc-editor.org/rfc/rfc9457.txt",
+      "bytes": 34106,
+      "sha256": "f2b3db92fb0bf3489cb3841a0da0c0d88dff40797b64d40b6123085183886c7b",
+      "words": 4442,
+      "expected_approximate_words": null
+    },
+    {
+      "retrieved_at_utc": "2026-11-28T16:50:07.027209+00:00",
+      "resolved_url": "https://raw.githubusercontent.com/PagerDuty/incident-response-docs/464fc9d3e47e19e9d8da17cec1a41dc09624e95a/docs/training/incident_commander.md",
+      "content_type": "text/plain; charset=utf-8",
+      "etag": "\"e4d569127aa192b92a906bb2369d7173991f2e4d69094185bdc20cbba97a6550\"",
+      "last_modified": null,
+      "doc_id": "PUB-05",
+      "filename": "pagerduty-incident-commander.md",
+      "path": "evals/fixtures/public/pagerduty-incident-commander.md",
+      "source_url": "https://raw.githubusercontent.com/PagerDuty/incident-response-docs/464fc9d3e47e19e9d8da17cec1a41dc09624e95a/docs/training/incident_commander.md",
+      "bytes": 25709,
+      "sha256": "cc80e3a8bd6095c835a989077630eafee9ea898a9aa3927c22c71adc5e2c19b3",
+      "words": 4255,
+      "expected_approximate_words": 4255
+    },
+    {
+      "retrieved_at_utc": "2026-11-28T16:50:07.368768+00:00",
+      "resolved_url": "https://raw.githubusercontent.com/PagerDuty/incident-response-docs/464fc9d3e47e19e9d8da17cec1a41dc09624e95a/docs/before/severity_levels.md",
+      "content_type": "text/plain; charset=utf-8",
+      "etag": "\"c1a4f0236be98b7f1531d01d13e437b2416898ae2555371df5f0962ff7172d0a\"",
+      "last_modified": null,
+      "doc_id": "PUB-06",
+      "filename": "pagerduty-severity-levels.md",
+      "path": "evals/fixtures/public/pagerduty-severity-levels.md",
+      "source_url": "https://raw.githubusercontent.com/PagerDuty/incident-response-docs/464fc9d3e47e19e9d8da17cec1a41dc09624e95a/docs/before/severity_levels.md",
+      "bytes": 6361,
+      "sha256": "29718a49ed5a4ae01c4f33cc252335451558eab6e2f54b24dec25c285d7a176c",
+      "words": 743,
+      "expected_approximate_words": 743
+    },
+    {
+      "retrieved_at_utc": "2026-11-28T16:50:07.696616+00:00",
+      "resolved_url": "https://raw.githubusercontent.com/OWASP/ASVS/5cf9b032440be53ce345ab3c130fda46ba1ce7a2/5.0/en/0x15-V6-Authentication.md",
+      "content_type": "text/plain; charset=utf-8",
+      "etag": "\"bd4485e32a765014302602d14da8b58ec18b095b424ddd52b695666120d73527\"",
+      "last_modified": null,
+      "doc_id": "PUB-07",
+      "filename": "asvs-5.0.0-v6-authentication.md",
+      "path": "evals/fixtures/public/asvs-5.0.0-v6-authentication.md",
+      "source_url": "https://raw.githubusercontent.com/OWASP/ASVS/5cf9b032440be53ce345ab3c130fda46ba1ce7a2/5.0/en/0x15-V6-Authentication.md",
+      "bytes": 22549,
+      "sha256": "e1e0aaa15e48f7941560176d28eeb11ad3b9b4f9d323437c0e950b3a16cd2b23",
+      "words": 3142,
+      "expected_approximate_words": 3142
+    },
+    {
+      "retrieved_at_utc": "2026-11-28T16:50:08.084391+00:00",
+      "resolved_url": "https://raw.githubusercontent.com/OWASP/ASVS/d31389d213b320cc2ef0cb1c30792cc80104d8ff/4.0/en/0x11-V2-Authentication.md",
+      "content_type": "text/plain; charset=utf-8",
+      "etag": "\"262a2eba279fd726f6e1cc8dfa2de112fbad3faec212af9fdc5590e48176c896\"",
+      "last_modified": null,
+      "doc_id": "PUB-08",
+      "filename": "asvs-4.0.3-v2-authentication.md",
+      "path": "evals/fixtures/public/asvs-4.0.3-v2-authentication.md",
+      "source_url": "https://raw.githubusercontent.com/OWASP/ASVS/d31389d213b320cc2ef0cb1c30792cc80104d8ff/4.0/en/0x11-V2-Authentication.md",
+      "bytes": 30539,
+      "sha256": "ea47056e8e8fc0df9780814a0be23d378eb5f00bc9ab89c7811fce12cd2c0744",
+      "words": 4817,
+      "expected_approximate_words": 4688
+    },
+    {
+      "retrieved_at_utc": "2026-11-28T16:50:09.830168+00:00",
+      "resolved_url": "https://nvlpubs.nist.gov/nistpubs/specialpublications/nist.sp.800-218.pdf",
+      "content_type": "application/pdf",
+      "etag": "\"0be16654c18d81:0\"",
+      "last_modified": "Wed, 02 Feb 2022 15:49:00 GMT",
+      "doc_id": "PUB-09",
+      "filename": "nist-sp-800-218-ssdf-1.1.pdf",
+      "path": "evals/fixtures/public/nist-sp-800-218-ssdf-1.1.pdf",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/specialpublications/nist.sp.800-218.pdf",
+      "bytes": 739891,
+      "sha256": "617746e553a9e2da49bfbd4eef0dfc3094758a39b869314e4173ac36605cde22",
+      "words": 14272,
+      "expected_approximate_words": null,
+      "pages": 36,
+      "characters_per_page": [
+        {
+          "page": 1,
+          "characters": 325
+        },
+        {
+          "page": 2,
+          "characters": 826
+        },
+        {
+          "page": 3,
+          "characters": 3045
+        },
+        {
+          "page": 4,
+          "characters": 2384
+        },
+        {
+          "page": 5,
+          "characters": 3167
+        },
+        {
+          "page": 6,
+          "characters": 1554
+        },
+        {
+          "page": 7,
+          "characters": 980
+        },
+        {
+          "page": 8,
+          "characters": 2376
+        },
+        {
+          "page": 9,
+          "characters": 1148
+        },
+        {
+          "page": 10,
+          "characters": 3479
+        },
+        {
+          "page": 11,
+          "characters": 3066
+        },
+        {
+          "page": 12,
+          "characters": 3727
+        },
+        {
+          "page": 13,
+          "characters": 3185
+        },
+        {
+          "page": 14,
+          "characters": 5785
+        },
+        {
+          "page": 15,
+          "characters": 4210
+        },
+        {
+          "page": 16,
+          "characters": 5767
+        },
+        {
+          "page": 17,
+          "characters": 5129
+        },
+        {
+          "page": 18,
+          "characters": 4692
+        },
+        {
+          "page": 19,
+          "characters": 3281
+        },
+        {
+          "page": 20,
+          "characters": 4687
+        },
+        {
+          "page": 21,
+          "characters": 5539
+        },
+        {
+          "page": 22,
+          "characters": 3982
+        },
+        {
+          "page": 23,
+          "characters": 5689
+        },
+        {
+          "page": 24,
+          "characters": 4556
+        },
+        {
+          "page": 25,
+          "characters": 4377
+        },
+        {
+          "page": 26,
+          "characters": 2553
+        },
+        {
+          "page": 27,
+          "characters": 3944
+        },
+        {
+          "page": 28,
+          "characters": 239
+        },
+        {
+          "page": 29,
+          "characters": 2467
+        },
+        {
+          "page": 30,
+          "characters": 2621
+        },
+        {
+          "page": 31,
+          "characters": 2351
+        },
+        {
+          "page": 32,
+          "characters": 1064
+        },
+        {
+          "page": 33,
+          "characters": 1999
+        },
+        {
+          "page": 34,
+          "characters": 1643
+        },
+        {
+          "page": 35,
+          "characters": 218
+        },
+        {
+          "page": 36,
+          "characters": 1585
+        }
+      ]
+    },
+    {
+      "retrieved_at_utc": "2026-11-28T16:50:10.265682+00:00",
+      "resolved_url": "https://raw.githubusercontent.com/langchain-ai/docs/ba020fb8603ab6480628cad12ef7605a36f89f21/src/oss/langgraph/graph-api.mdx",
+      "content_type": "text/plain; charset=utf-8",
+      "etag": "\"6e7aacac7a38c0f3e48300ef70acfd73e9ee9e1422596b0cd6ba53a60f978df3\"",
+      "last_modified": null,
+      "doc_id": "PUB-10",
+      "filename": "langgraph-graph-api.md",
+      "path": "evals/fixtures/public/langgraph-graph-api.md",
+      "source_url": "https://raw.githubusercontent.com/langchain-ai/docs/ba020fb8603ab6480628cad12ef7605a36f89f21/src/oss/langgraph/graph-api.mdx",
+      "bytes": 32947,
+      "sha256": "2b0196139202405300ad11bec064bc1116ca6614d3fb7faab1c446fcd3dbe20e",
+      "words": 3810,
+      "expected_approximate_words": 3809
+    }
+  ]
+}
