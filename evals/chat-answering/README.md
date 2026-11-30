@@ -19,7 +19,7 @@ Dataset version `0.2.0` ran 39 approved cases against `nvidia/nemotron-3.5-light
 From the repository root in PowerShell, use a new report path for each baseline or regression run.
 
 ```powershell
-& .\.venv\Scripts\python.exe .\eval-datasets\chat-answering\run.py --live --out .\data\evals\baseline.json
+& .\.venv\Scripts\python.exe .\evals\chat-answering\run.py --live --out .\data\evals\baseline.json
 ```
 
 Set a larger cooldown with `--interval 15` when sharing the NIM quota. The default waits eight seconds after each chat response and sends one request at a time. Each chat can make multiple provider calls. The runner honors `Retry-After` when chotuBot exposes it and otherwise backs off before retrying a rate limit or a documented provider failure. Transport timeouts stop the run because the server might already have saved the exchange.
@@ -27,13 +27,13 @@ Set a larger cooldown with `--interval 15` when sharing the NIM quota. The defau
 The live run creates real chat and usage records. To keep them separate from personal chats, start the local app on a separate port with a fresh `CHOTU_DB_PATH` and pass that port with `--base-url`. Use one runner process per report. A stopped case restarts in a fresh conversation, and completed cases are retained.
 
 ```powershell
-& .\.venv\Scripts\python.exe .\eval-datasets\chat-answering\run.py --live --resume --out .\data\evals\baseline.json
+& .\.venv\Scripts\python.exe .\evals\chat-answering\run.py --live --resume --out .\data\evals\baseline.json
 ```
 
 The JSON report pins the dataset and fixture hashes and records the provider, model, replies, and tool activity. It checks labelled tool calls automatically. Grade each final answer against its stored rubric by changing `answer_grade` from `pending` to `pass` or `fail`. Summarize that file without making requests.
 
 ```powershell
-& .\.venv\Scripts\python.exe .\eval-datasets\chat-answering\run.py --summary --out .\data\evals\baseline.json
+& .\.venv\Scripts\python.exe .\evals\chat-answering\run.py --summary --out .\data\evals\baseline.json
 ```
 
 Use the same approved dataset and fixture hashes for regressions and compare cases by ID. Exit code `1` means a tool check or recorded human grade failed. Exit code `2` means the run is incomplete or hit an operational error. Exit code `0` means collection and the available checks finished successfully. The summary reports any answer grades that still need review.
