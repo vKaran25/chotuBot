@@ -1,0 +1,5145 @@
+{
+  "format": "retrieval-reference-match-v1",
+  "phase": "p2",
+  "execution": "Offline replay of saved real retrieval; no model, network or retriever changes.",
+  "trace_sha256": "ec74c2e499062e048c4f6a5a974b29fb00c30234640d3167288465874ca79223",
+  "contract_sha256": "96ebf856a70107d993e7be4ebeaf6606c3814ed1b68ae6e698cc03675f28ec0b",
+  "supplement_sha256": "ebee6b6b9e9240491bd5fb8d6b1af019c85dfd20c09a9114360b713977472c3d",
+  "metric_code_sha256": "6b19a78b0e3f55376aab64b01948460aaeff7456affe9d602161fc4f10050f4a",
+  "summary": {
+    "questions": 100,
+    "scored": 88,
+    "missing_evidence": 0,
+    "not_applicable": 12,
+    "reference_match_precision_at_5": 0.23636363636363636,
+    "reference_quote_recall_at_5": 0.7679924242424242
+  },
+  "by_reference_status": {
+    "approved_dataset_quotes": {
+      "questions": 62,
+      "scored": 62,
+      "missing_evidence": 0,
+      "not_applicable": 0,
+      "reference_match_precision_at_5": 0.24838709677419354,
+      "reference_quote_recall_at_5": 0.8293010752688171
+    },
+    "source_verified_draft_not_human_approved": {
+      "questions": 26,
+      "scored": 26,
+      "missing_evidence": 0,
+      "not_applicable": 0,
+      "reference_match_precision_at_5": 0.2076923076923077,
+      "reference_quote_recall_at_5": 0.6217948717948718
+    }
+  },
+  "retrieval_latency_seconds": {
+    "n": 100,
+    "p50": 0.009939900000063062,
+    "p95": 0.016220800000155577,
+    "method": "nearest-rank"
+  },
+  "index_bytes": 2076739,
+  "semantic_precision_at_5": null,
+  "limitations": [
+    "Scores measure complete reference-quote matches, not exhaustive semantic relevance or atomic-claim coverage.",
+    "Unmatched chunks may still be relevant. Quotes split across chunks do not count as a complete match.",
+    "Original approved quotes and new source-verified draft excerpts are reported separately; no new human approval claimed.",
+    "Each distinct quote is an evidence unit; overlapping retrieved chunks cannot inflate quote recall.",
+    "Recall is a per-question macro average. Precision uses denominator five even when fewer chunks are returned.",
+    "No-answer cases have no positive evidence target and are excluded from these quality averages.",
+    "Latency/index measurements come from the recorded Phase 2 run, not a new benchmark."
+  ],
+  "results": [
+    {
+      "id": "RAG-001",
+      "answerable": true,
+      "generation_status_ignored": "error",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.019281999999748223,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0,
+        1
+      ],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "SYN-01",
+          "score": 0.7859179973602295,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-01",
+          "score": 0.7522450089454651,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-01",
+          "score": 0.7291401624679565,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0,
+            1
+          ]
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-01",
+          "score": 0.7252962589263916,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-01",
+          "score": 0.7204731702804565,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-002",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.007488300000204617,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0
+      ],
+      "expected_quotes": 1,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.7906700372695923,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-02-V1.2",
+          "score": 0.7853295207023621,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.7407712936401367,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.7369856238365173,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.7021510601043701,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RAG-003",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.009690500000033353,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0
+      ],
+      "expected_quotes": 1,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "SYN-05",
+          "score": 0.76033616065979,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-05",
+          "score": 0.7393518686294556,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-05",
+          "score": 0.7318538427352905,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-05",
+          "score": 0.7238684296607971,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-05",
+          "score": 0.684196949005127,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-004",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.008520599999883416,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0,
+        1
+      ],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "SYN-06",
+          "score": 0.7241389751434326,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0,
+            1
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-06",
+          "score": 0.6793735027313232,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-06",
+          "score": 0.664546012878418,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-06",
+          "score": 0.6579951643943787,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-06",
+          "score": 0.6416538953781128,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-005",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.009847799999988638,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0
+      ],
+      "expected_quotes": 1,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-07",
+          "score": 0.7938271164894104,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-08",
+          "score": 0.7929133176803589,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-08",
+          "score": 0.7688294649124146,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-03",
+          "score": 0.7660387754440308,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-08",
+          "score": 0.7620836496353149,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-006",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.4,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.008041999999932159,
+      "status": "scored",
+      "matched_chunks": 2,
+      "covered_quote_indexes": [
+        0
+      ],
+      "expected_quotes": 1,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-08",
+          "score": 0.7955735325813293,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-08",
+          "score": 0.7856575846672058,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-08",
+          "score": 0.7837094068527222,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-08",
+          "score": 0.7586275935173035,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-08",
+          "score": 0.7563444972038269,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RAG-007",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.011263400000188994,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0
+      ],
+      "expected_quotes": 1,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "SYN-04",
+          "score": 0.7736722826957703,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-04",
+          "score": 0.7008475065231323,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-04",
+          "score": 0.7005054354667664,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-04",
+          "score": 0.6993821859359741,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-04",
+          "score": 0.6923347115516663,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RAG-008",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.009809799999857205,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0
+      ],
+      "expected_quotes": 1,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-05",
+          "score": 0.784950315952301,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-05",
+          "score": 0.7368305325508118,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-06",
+          "score": 0.7342180013656616,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-05",
+          "score": 0.7182060480117798,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-06",
+          "score": 0.7151211500167847,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-009",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.4,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.012654800000291289,
+      "status": "scored",
+      "matched_chunks": 2,
+      "covered_quote_indexes": [
+        0,
+        1,
+        2
+      ],
+      "expected_quotes": 3,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-06",
+          "score": 0.8158607482910156,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0,
+            2
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-06",
+          "score": 0.8094171285629272,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            1
+          ]
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-06",
+          "score": 0.7765804529190063,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-05",
+          "score": 0.7557283043861389,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-06",
+          "score": 0.7533736228942871,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-010",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.009662700000262703,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0,
+        1
+      ],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "EXIST-01",
+          "score": 0.7684256434440613,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0,
+            1
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "EXIST-01",
+          "score": 0.6603507399559021,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-04",
+          "score": 0.6136791706085205,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-05",
+          "score": 0.6037885546684265,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-05",
+          "score": 0.5947069525718689,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-011",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.008526800000254298,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0,
+        1
+      ],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "SYN-02-V1.2",
+          "score": 0.7576038837432861,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0,
+            1
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-02-V1.2",
+          "score": 0.7511324882507324,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-05",
+          "score": 0.7493017315864563,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.7487837076187134,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.7441175580024719,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-012",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.008071499999914522,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0
+      ],
+      "expected_quotes": 1,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-10",
+          "score": 0.8288828730583191,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-10",
+          "score": 0.7786606550216675,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-10",
+          "score": 0.7712515592575073,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-10",
+          "score": 0.7653796672821045,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-10",
+          "score": 0.7503867149353027,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-013",
+      "answerable": true,
+      "generation_status_ignored": "error",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.008178800000223418,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0
+      ],
+      "expected_quotes": 1,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-09",
+          "score": 0.7931324243545532,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-09",
+          "score": 0.7744277715682983,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-09",
+          "score": 0.7706035375595093,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-09",
+          "score": 0.7563639879226685,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-09",
+          "score": 0.75252765417099,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-014",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.4,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.009733800000049087,
+      "status": "scored",
+      "matched_chunks": 2,
+      "covered_quote_indexes": [
+        0,
+        1
+      ],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-02",
+          "score": 0.8322935104370117,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-01",
+          "score": 0.8012518882751465,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-02",
+          "score": 0.786362886428833,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-02",
+          "score": 0.7861135005950928,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            1
+          ]
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-01",
+          "score": 0.7767108082771301,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-015",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.00871850000021368,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0,
+        1
+      ],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "SYN-03",
+          "score": 0.8101233839988708,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0,
+            1
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-03",
+          "score": 0.7421923279762268,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-03",
+          "score": 0.7377868294715881,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-03",
+          "score": 0.7300243973731995,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-04",
+          "score": 0.7181986570358276,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-016",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.008439800000360265,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0
+      ],
+      "expected_quotes": 1,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "SYN-01",
+          "score": 0.7668411731719971,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-01",
+          "score": 0.7320789694786072,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-01",
+          "score": 0.7069405317306519,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-06",
+          "score": 0.6845892667770386,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-06",
+          "score": 0.6797552704811096,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-017",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.013306800000009389,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0,
+        1
+      ],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.7933293581008911,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-02-V1.2",
+          "score": 0.7893301844596863,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.7714486122131348,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-02-V1.2",
+          "score": 0.7654136419296265,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0,
+            1
+          ]
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-02-V1.2",
+          "score": 0.763968825340271,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-018",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.00800970000000234,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0,
+        1,
+        2
+      ],
+      "expected_quotes": 3,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "SYN-02-V1.2",
+          "score": 0.8071030974388123,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.8025890588760376,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.8008623719215393,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-02-V1.2",
+          "score": 0.7895407676696777,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-02-V1.2",
+          "score": 0.7885357141494751,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-019",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.01859630000035395,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0,
+        1
+      ],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "SYN-03",
+          "score": 0.8458879590034485,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0,
+            1
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-03",
+          "score": 0.8097838163375854,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-03",
+          "score": 0.7970675230026245,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-02-V1.2",
+          "score": 0.7568861246109009,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.7363097667694092,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-020",
+      "answerable": true,
+      "generation_status_ignored": "error",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.009510500000033062,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0
+      ],
+      "expected_quotes": 1,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-08",
+          "score": 0.7797490954399109,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-08",
+          "score": 0.7777332067489624,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-07",
+          "score": 0.7649887800216675,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-08",
+          "score": 0.7405064105987549,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-07",
+          "score": 0.73824542760849,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-021",
+      "answerable": true,
+      "generation_status_ignored": "error",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.009962600000108068,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0
+      ],
+      "expected_quotes": 1,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-07",
+          "score": 0.8129099607467651,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-08",
+          "score": 0.7793952822685242,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-08",
+          "score": 0.7653311491012573,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-08",
+          "score": 0.7645103931427002,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-07",
+          "score": 0.7612920999526978,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-022",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.0,
+      "reference_quote_recall_at_5": 0.0,
+      "retrieval_seconds": 0.011124999999992724,
+      "status": "scored",
+      "matched_chunks": 0,
+      "covered_quote_indexes": [],
+      "expected_quotes": 1,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-06",
+          "score": 0.7631078362464905,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-06",
+          "score": 0.7330238819122314,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-06",
+          "score": 0.7301921248435974,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-04",
+          "score": 0.7281210422515869,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-06",
+          "score": 0.7279196977615356,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-023",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.012686799999755749,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0,
+        1
+      ],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-03",
+          "score": 0.8000062108039856,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-03",
+          "score": 0.7764536142349243,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-03",
+          "score": 0.7760998606681824,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0,
+            1
+          ]
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-03",
+          "score": 0.7739650011062622,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-03",
+          "score": 0.7696457505226135,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-024",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.01310749999993277,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0
+      ],
+      "expected_quotes": 1,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-09",
+          "score": 0.769538938999176,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-09",
+          "score": 0.7560044527053833,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-09",
+          "score": 0.7532408237457275,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-09",
+          "score": 0.7460470795631409,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-09",
+          "score": 0.7443506717681885,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-025",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.010239799999908428,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0,
+        1
+      ],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-03",
+          "score": 0.8170182704925537,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0,
+            1
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-03",
+          "score": 0.7849989533424377,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-03",
+          "score": 0.7847100496292114,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-03",
+          "score": 0.7766212224960327,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-03",
+          "score": 0.7736842036247253,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-026",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.00859760000003007,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0
+      ],
+      "expected_quotes": 1,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "SYN-02-V1.2",
+          "score": 0.8016561269760132,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.8014075756072998,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.796730637550354,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.771485447883606,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.7494813203811646,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-027",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.008353799999895273,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0
+      ],
+      "expected_quotes": 1,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "SYN-03",
+          "score": 0.832491934299469,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-03",
+          "score": 0.7250272631645203,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-03",
+          "score": 0.7161980867385864,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-03",
+          "score": 0.7145662307739258,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.7137411236763,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-028",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.016244899999946938,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0,
+        1,
+        2
+      ],
+      "expected_quotes": 3,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-03",
+          "score": 0.7890252470970154,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-03",
+          "score": 0.765631914138794,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-03",
+          "score": 0.7606344819068909,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-03",
+          "score": 0.758453369140625,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-03",
+          "score": 0.7538378238677979,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0,
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RAG-029",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.4,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.013370900000154506,
+      "status": "scored",
+      "matched_chunks": 2,
+      "covered_quote_indexes": [
+        0,
+        1
+      ],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "SYN-03",
+          "score": 0.8482165336608887,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0,
+            1
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-03",
+          "score": 0.8360366225242615,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-03",
+          "score": 0.700447142124176,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-03",
+          "score": 0.6896606683731079,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-04",
+          "score": 0.6788327097892761,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-030",
+      "answerable": true,
+      "generation_status_ignored": "error",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.4,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.011486700000205019,
+      "status": "scored",
+      "matched_chunks": 2,
+      "covered_quote_indexes": [
+        0,
+        1
+      ],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-04",
+          "score": 0.8107922077178955,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0,
+            1
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-04",
+          "score": 0.7736767530441284,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-04",
+          "score": 0.7674210667610168,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-04",
+          "score": 0.7306886315345764,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-04",
+          "score": 0.7169530987739563,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-031",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.009937299999819516,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0,
+        1
+      ],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-02",
+          "score": 0.7785798907279968,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0,
+            1
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-01",
+          "score": 0.7252347469329834,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-02",
+          "score": 0.7212412357330322,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-01",
+          "score": 0.72016441822052,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-02",
+          "score": 0.7199694514274597,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-032",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.010776500000247324,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0,
+        1,
+        2
+      ],
+      "expected_quotes": 3,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "SYN-03",
+          "score": 0.792502224445343,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-03",
+          "score": 0.7783564329147339,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-03",
+          "score": 0.7653699517250061,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-06",
+          "score": 0.7637647390365601,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-03",
+          "score": 0.7628704309463501,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-033",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.0,
+      "reference_quote_recall_at_5": 0.0,
+      "retrieval_seconds": 0.011756100000184233,
+      "status": "scored",
+      "matched_chunks": 0,
+      "covered_quote_indexes": [],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "EXIST-01",
+          "score": 0.7395522594451904,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-04",
+          "score": 0.7333182096481323,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-04",
+          "score": 0.7290126085281372,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-04",
+          "score": 0.7202832102775574,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-03",
+          "score": 0.7142808437347412,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-034",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.6,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.01003579999996873,
+      "status": "scored",
+      "matched_chunks": 3,
+      "covered_quote_indexes": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "expected_quotes": 4,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "SYN-05",
+          "score": 0.7633386254310608,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-05",
+          "score": 0.7516293525695801,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            3
+          ]
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-05",
+          "score": 0.7222683429718018,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-05",
+          "score": 0.7163068056106567,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            1,
+            2
+          ]
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-05",
+          "score": 0.708267092704773,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-035",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 0.5,
+      "retrieval_seconds": 0.011743400000341353,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0
+      ],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "SYN-02-V1.2",
+          "score": 0.7473840713500977,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.7436293363571167,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.735466718673706,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-02-V1.2",
+          "score": 0.7316707968711853,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.7190627455711365,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-036",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.4,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.012219900000218331,
+      "status": "scored",
+      "matched_chunks": 2,
+      "covered_quote_indexes": [
+        0,
+        1
+      ],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "SYN-04",
+          "score": 0.8009188175201416,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-04",
+          "score": 0.7606207728385925,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            1
+          ]
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-04",
+          "score": 0.7538360357284546,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-04",
+          "score": 0.7339870929718018,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-04",
+          "score": 0.7283390760421753,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-037",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.4,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.014410600000246632,
+      "status": "scored",
+      "matched_chunks": 2,
+      "covered_quote_indexes": [
+        0,
+        1
+      ],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-03",
+          "score": 0.8634514808654785,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-03",
+          "score": 0.8289392590522766,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-03",
+          "score": 0.8201987147331238,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            1
+          ]
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-03",
+          "score": 0.8027945160865784,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-03",
+          "score": 0.7884856462478638,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-038",
+      "answerable": true,
+      "generation_status_ignored": "error",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.4,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.01061230000004798,
+      "status": "scored",
+      "matched_chunks": 2,
+      "covered_quote_indexes": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "expected_quotes": 4,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "SYN-05",
+          "score": 0.6604132652282715,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-05",
+          "score": 0.658976674079895,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0,
+            1
+          ]
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-05",
+          "score": 0.6514077186584473,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-05",
+          "score": 0.6493912935256958,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            2,
+            3
+          ]
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-05",
+          "score": 0.6469950675964355,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-039",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.6,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.012296800000058283,
+      "status": "scored",
+      "matched_chunks": 3,
+      "covered_quote_indexes": [
+        0,
+        1,
+        2
+      ],
+      "expected_quotes": 3,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "SYN-04",
+          "score": 0.7659358978271484,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            1
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-04",
+          "score": 0.7637794017791748,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-04",
+          "score": 0.7616796493530273,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-04",
+          "score": 0.7435566782951355,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            2
+          ]
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-04",
+          "score": 0.7410547733306885,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-040",
+      "answerable": true,
+      "generation_status_ignored": "error",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.4,
+      "reference_quote_recall_at_5": 0.6666666666666666,
+      "retrieval_seconds": 0.012799699999959557,
+      "status": "scored",
+      "matched_chunks": 2,
+      "covered_quote_indexes": [
+        0,
+        1
+      ],
+      "expected_quotes": 3,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-06",
+          "score": 0.8173658847808838,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            1
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-06",
+          "score": 0.8055658340454102,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-06",
+          "score": 0.7947360277175903,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0,
+            1
+          ]
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-06",
+          "score": 0.7821815013885498,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-06",
+          "score": 0.7712265253067017,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-041",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.0,
+      "reference_quote_recall_at_5": 0.0,
+      "retrieval_seconds": 0.014787799999794515,
+      "status": "scored",
+      "matched_chunks": 0,
+      "covered_quote_indexes": [],
+      "expected_quotes": 4,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-03",
+          "score": 0.8195563554763794,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-03",
+          "score": 0.7959952354431152,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-04",
+          "score": 0.7921596169471741,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-03",
+          "score": 0.7848957777023315,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-03",
+          "score": 0.7842971682548523,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-042",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 0.3333333333333333,
+      "retrieval_seconds": 0.012285899999824323,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        1
+      ],
+      "expected_quotes": 3,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "SYN-02-V1.2",
+          "score": 0.7747559547424316,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.7747228145599365,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-03",
+          "score": 0.7680677175521851,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            1
+          ]
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.7604562044143677,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-02-V1.2",
+          "score": 0.7392610907554626,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-043",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.0,
+      "reference_quote_recall_at_5": 0.0,
+      "retrieval_seconds": 0.011848799999825133,
+      "status": "scored",
+      "matched_chunks": 0,
+      "covered_quote_indexes": [],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "SYN-03",
+          "score": 0.761210024356842,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-04",
+          "score": 0.73650723695755,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-03",
+          "score": 0.7159871459007263,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-04",
+          "score": 0.7064229249954224,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-05",
+          "score": 0.7050228118896484,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-044",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.4,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.011371500000223023,
+      "status": "scored",
+      "matched_chunks": 2,
+      "covered_quote_indexes": [
+        0,
+        1,
+        2
+      ],
+      "expected_quotes": 3,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "SYN-04",
+          "score": 0.7605446577072144,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            1,
+            2
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.7339673042297363,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-02-V1.2",
+          "score": 0.7265134453773499,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.7220380306243896,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.7213785648345947,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-045",
+      "answerable": true,
+      "generation_status_ignored": "error",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 0.5,
+      "retrieval_seconds": 0.007998900000075082,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        1
+      ],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-01",
+          "score": 0.8074180483818054,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-02",
+          "score": 0.77260422706604,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-02",
+          "score": 0.757953405380249,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            1
+          ]
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-01",
+          "score": 0.7541992664337158,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-01",
+          "score": 0.7538090348243713,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-046",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 0.5,
+      "retrieval_seconds": 0.01358650000020134,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        1
+      ],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-08",
+          "score": 0.7933136820793152,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-08",
+          "score": 0.7873331308364868,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-07",
+          "score": 0.7817935347557068,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-08",
+          "score": 0.7528442144393921,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-07",
+          "score": 0.7466886639595032,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RAG-047",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 0.3333333333333333,
+      "retrieval_seconds": 0.01013280000006489,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        2
+      ],
+      "expected_quotes": 3,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.7890667915344238,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.786580502986908,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            2
+          ]
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-02-V1.2",
+          "score": 0.7576128244400024,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.7565577030181885,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.7456892132759094,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-048",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.4,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.01383960000021034,
+      "status": "scored",
+      "matched_chunks": 2,
+      "covered_quote_indexes": [
+        0,
+        1,
+        2
+      ],
+      "expected_quotes": 3,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.8121826648712158,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-02-V1.2",
+          "score": 0.8081472516059875,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-02-V1.2",
+          "score": 0.7489291429519653,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0,
+            1
+          ]
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.7471111416816711,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.7387360334396362,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RAG-049",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 0.5,
+      "retrieval_seconds": 0.012728499999866472,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0
+      ],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-08",
+          "score": 0.7421258687973022,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-08",
+          "score": 0.7394530177116394,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-08",
+          "score": 0.7279019355773926,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-08",
+          "score": 0.7179549932479858,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-08",
+          "score": 0.714147686958313,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-050",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.4,
+      "reference_quote_recall_at_5": 0.75,
+      "retrieval_seconds": 0.011646999999811669,
+      "status": "scored",
+      "matched_chunks": 2,
+      "covered_quote_indexes": [
+        1,
+        2,
+        3
+      ],
+      "expected_quotes": 4,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.8369643688201904,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.7780053615570068,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            2,
+            3
+          ]
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.7755675911903381,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            1
+          ]
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.7721936702728271,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-02-V1.2",
+          "score": 0.7699130773544312,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-051",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 0.3333333333333333,
+      "retrieval_seconds": 0.013190799999847513,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0
+      ],
+      "expected_quotes": 3,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-08",
+          "score": 0.8253929615020752,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-08",
+          "score": 0.7856650948524475,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-08",
+          "score": 0.779573917388916,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-07",
+          "score": 0.7628673315048218,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-08",
+          "score": 0.7586846351623535,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-052",
+      "answerable": true,
+      "generation_status_ignored": "error",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.4,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.007909899999958725,
+      "status": "scored",
+      "matched_chunks": 2,
+      "covered_quote_indexes": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "expected_quotes": 4,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "SYN-06",
+          "score": 0.8498042821884155,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            2,
+            3
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-06",
+          "score": 0.8354902863502502,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0,
+            1
+          ]
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-06",
+          "score": 0.7203890085220337,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-06",
+          "score": 0.7116718888282776,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.6616235375404358,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-053",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.4,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.008728400000109104,
+      "status": "scored",
+      "matched_chunks": 2,
+      "covered_quote_indexes": [
+        0,
+        1
+      ],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "SYN-06",
+          "score": 0.6954735517501831,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            1
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-06",
+          "score": 0.6579829454421997,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-06",
+          "score": 0.5135079622268677,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-06",
+          "score": 0.5094854831695557,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-04",
+          "score": 0.5030293464660645,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-054",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.4,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.007949199999984558,
+      "status": "scored",
+      "matched_chunks": 2,
+      "covered_quote_indexes": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "expected_quotes": 4,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "SYN-06",
+          "score": 0.7454965114593506,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            2,
+            3
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-06",
+          "score": 0.7118168473243713,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0,
+            1
+          ]
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-09",
+          "score": 0.5751772522926331,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-04",
+          "score": 0.558895468711853,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-06",
+          "score": 0.5569681525230408,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-055",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.4,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.007982999999967433,
+      "status": "scored",
+      "matched_chunks": 2,
+      "covered_quote_indexes": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "expected_quotes": 4,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "SYN-06",
+          "score": 0.6804256439208984,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            2,
+            3
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-06",
+          "score": 0.6281115412712097,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0,
+            1
+          ]
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-06",
+          "score": 0.5582767724990845,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-06",
+          "score": 0.541401207447052,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-06",
+          "score": 0.5383796691894531,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-056",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.4,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.012859299999945506,
+      "status": "scored",
+      "matched_chunks": 2,
+      "covered_quote_indexes": [
+        0,
+        1,
+        2
+      ],
+      "expected_quotes": 3,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "SYN-06",
+          "score": 0.7898507118225098,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-06",
+          "score": 0.7714691162109375,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            1,
+            2
+          ]
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-06",
+          "score": 0.6975045800209045,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-06",
+          "score": 0.6900543570518494,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-06",
+          "score": 0.6685250401496887,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-057",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.01093829999990703,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0,
+        1,
+        2
+      ],
+      "expected_quotes": 3,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "SYN-01",
+          "score": 0.7887476682662964,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-01",
+          "score": 0.7255460023880005,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-01",
+          "score": 0.7224907875061035,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-03",
+          "score": 0.7024616003036499,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-01",
+          "score": 0.7015014886856079,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-058",
+      "answerable": true,
+      "generation_status_ignored": "error",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.02839959999982966,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0,
+        1
+      ],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "SYN-01",
+          "score": 0.7819885015487671,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0,
+            1
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-01",
+          "score": 0.6416900157928467,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-01",
+          "score": 0.6309762001037598,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-04",
+          "score": 0.6295137405395508,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-01",
+          "score": 0.621624767780304,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-059",
+      "answerable": true,
+      "generation_status_ignored": "error",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.0,
+      "reference_quote_recall_at_5": 0.0,
+      "retrieval_seconds": 0.008683900000050926,
+      "status": "scored",
+      "matched_chunks": 0,
+      "covered_quote_indexes": [],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "SYN-01",
+          "score": 0.7090072631835938,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-05",
+          "score": 0.6963992714881897,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-01",
+          "score": 0.6913024187088013,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-03",
+          "score": 0.6872591972351074,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-05",
+          "score": 0.6819096803665161,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-060",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.0,
+      "reference_quote_recall_at_5": 0.0,
+      "retrieval_seconds": 0.008475999999973283,
+      "status": "scored",
+      "matched_chunks": 0,
+      "covered_quote_indexes": [],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "SYN-01",
+          "score": 0.6978700160980225,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-01",
+          "score": 0.6702018976211548,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-01",
+          "score": 0.6465479135513306,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-01",
+          "score": 0.6463361978530884,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-01",
+          "score": 0.642414927482605,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-061",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.011554700000033336,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0,
+        1
+      ],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-07",
+          "score": 0.790913999080658,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0,
+            1
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-08",
+          "score": 0.7876358032226562,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-08",
+          "score": 0.7573869824409485,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-08",
+          "score": 0.7541234493255615,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-08",
+          "score": 0.7364872694015503,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-062",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "approved_dataset_quotes",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.016220800000155577,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0,
+        1
+      ],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-07",
+          "score": 0.7901602983474731,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-08",
+          "score": 0.7591364979743958,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-08",
+          "score": 0.7540478110313416,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-08",
+          "score": 0.7433938980102539,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-08",
+          "score": 0.7415883541107178,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RAG-063",
+      "answerable": false,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": null,
+      "reference_quote_recall_at_5": null,
+      "retrieval_seconds": 0.0097885000000133,
+      "status": "not_applicable_no_positive_evidence"
+    },
+    {
+      "id": "RAG-064",
+      "answerable": false,
+      "generation_status_ignored": "error",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": null,
+      "reference_quote_recall_at_5": null,
+      "retrieval_seconds": 0.007804300000316289,
+      "status": "not_applicable_no_positive_evidence"
+    },
+    {
+      "id": "RAG-065",
+      "answerable": false,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": null,
+      "reference_quote_recall_at_5": null,
+      "retrieval_seconds": 0.009117600000081438,
+      "status": "not_applicable_no_positive_evidence"
+    },
+    {
+      "id": "RAG-066",
+      "answerable": false,
+      "generation_status_ignored": "error",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": null,
+      "reference_quote_recall_at_5": null,
+      "retrieval_seconds": 0.008365799999864976,
+      "status": "not_applicable_no_positive_evidence"
+    },
+    {
+      "id": "RAG-067",
+      "answerable": false,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": null,
+      "reference_quote_recall_at_5": null,
+      "retrieval_seconds": 0.008274100000107865,
+      "status": "not_applicable_no_positive_evidence"
+    },
+    {
+      "id": "RAG-068",
+      "answerable": false,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": null,
+      "reference_quote_recall_at_5": null,
+      "retrieval_seconds": 0.009962300000097457,
+      "status": "not_applicable_no_positive_evidence"
+    },
+    {
+      "id": "RAG-069",
+      "answerable": false,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": null,
+      "reference_quote_recall_at_5": null,
+      "retrieval_seconds": 0.006682100000034552,
+      "status": "not_applicable_no_positive_evidence"
+    },
+    {
+      "id": "RAG-070",
+      "answerable": false,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": null,
+      "reference_quote_recall_at_5": null,
+      "retrieval_seconds": 0.009836899999754678,
+      "status": "not_applicable_no_positive_evidence"
+    },
+    {
+      "id": "RAG-071",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": 0.0,
+      "reference_quote_recall_at_5": 0.0,
+      "retrieval_seconds": 0.011190500000338943,
+      "status": "scored",
+      "matched_chunks": 0,
+      "covered_quote_indexes": [],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-11",
+          "score": 0.770546019077301,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-11",
+          "score": 0.7647526264190674,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-11",
+          "score": 0.7632361054420471,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-11",
+          "score": 0.748887836933136,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-11",
+          "score": 0.7451038360595703,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-072",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": 0.0,
+      "reference_quote_recall_at_5": 0.0,
+      "retrieval_seconds": 0.011797300000125688,
+      "status": "scored",
+      "matched_chunks": 0,
+      "covered_quote_indexes": [],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-11",
+          "score": 0.7746981382369995,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-11",
+          "score": 0.7671173810958862,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-11",
+          "score": 0.760995626449585,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-11",
+          "score": 0.7266262769699097,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-11",
+          "score": 0.7247581481933594,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-073",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 0.5,
+      "retrieval_seconds": 0.010841499999969528,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0
+      ],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-11",
+          "score": 0.7724097967147827,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-11",
+          "score": 0.7703620791435242,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-11",
+          "score": 0.7625856399536133,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-11",
+          "score": 0.7481859922409058,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-11",
+          "score": 0.7425506114959717,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-074",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.009939900000063062,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0,
+        1
+      ],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-11",
+          "score": 0.663758397102356,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0,
+            1
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-04",
+          "score": 0.6631615161895752,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-06",
+          "score": 0.6501033306121826,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-02-V1.2",
+          "score": 0.6448729038238525,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-06",
+          "score": 0.6442208290100098,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-075",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": 0.0,
+      "reference_quote_recall_at_5": 0.0,
+      "retrieval_seconds": 0.008658700000069075,
+      "status": "scored",
+      "matched_chunks": 0,
+      "covered_quote_indexes": [],
+      "expected_quotes": 1,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "SYN-04",
+          "score": 0.7304607033729553,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-02-V1.2",
+          "score": 0.723969578742981,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "SYN-03",
+          "score": 0.7231024503707886,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-02-V2.0",
+          "score": 0.7124594449996948,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-03",
+          "score": 0.7086564898490906,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-076",
+      "answerable": true,
+      "generation_status_ignored": "error",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.009714599999824713,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0,
+        1
+      ],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-11",
+          "score": 0.8050445318222046,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-11",
+          "score": 0.7982128262519836,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0,
+            1
+          ]
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-11",
+          "score": 0.7302311658859253,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-11",
+          "score": 0.7252744436264038,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-04",
+          "score": 0.7204632759094238,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-077",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": 0.0,
+      "reference_quote_recall_at_5": 0.0,
+      "retrieval_seconds": 0.00865380000004734,
+      "status": "scored",
+      "matched_chunks": 0,
+      "covered_quote_indexes": [],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-11",
+          "score": 0.7526018619537354,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "SYN-04",
+          "score": 0.7364370822906494,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-11",
+          "score": 0.7036542296409607,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-12",
+          "score": 0.6990069150924683,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-11",
+          "score": 0.6925433874130249,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-078",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.009065199999895412,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0
+      ],
+      "expected_quotes": 1,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-11",
+          "score": 0.7645605802536011,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-11",
+          "score": 0.7334311008453369,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-11",
+          "score": 0.7235795855522156,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "SYN-04",
+          "score": 0.7123832702636719,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-05",
+          "score": 0.710877537727356,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-079",
+      "answerable": true,
+      "generation_status_ignored": "error",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": 0.4,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.00976859999991575,
+      "status": "scored",
+      "matched_chunks": 2,
+      "covered_quote_indexes": [
+        0,
+        1
+      ],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-11",
+          "score": 0.7995020151138306,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-11",
+          "score": 0.7787754535675049,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-11",
+          "score": 0.7265318632125854,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-11",
+          "score": 0.7238975763320923,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-11",
+          "score": 0.7154257893562317,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RAG-080",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": 0.4,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.007522500000050059,
+      "status": "scored",
+      "matched_chunks": 2,
+      "covered_quote_indexes": [
+        0,
+        1
+      ],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-11",
+          "score": 0.8227028846740723,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0,
+            1
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-11",
+          "score": 0.7660224437713623,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-11",
+          "score": 0.7331689596176147,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-11",
+          "score": 0.7207821011543274,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "SYN-04",
+          "score": 0.7085744738578796,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-081",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": 0.4,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.009609500000351545,
+      "status": "scored",
+      "matched_chunks": 2,
+      "covered_quote_indexes": [
+        0,
+        1
+      ],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-11",
+          "score": 0.8492059707641602,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-11",
+          "score": 0.7861146926879883,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            1
+          ]
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-11",
+          "score": 0.7747523784637451,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-11",
+          "score": 0.7531610727310181,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-11",
+          "score": 0.7456227540969849,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-082",
+      "answerable": true,
+      "generation_status_ignored": "error",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.015308600000025763,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0,
+        1
+      ],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-11",
+          "score": 0.8514840006828308,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-11",
+          "score": 0.7937385439872742,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0,
+            1
+          ]
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-11",
+          "score": 0.7858121395111084,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-11",
+          "score": 0.7702417373657227,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-11",
+          "score": 0.756535530090332,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-083",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.00801950000004581,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0
+      ],
+      "expected_quotes": 1,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-02",
+          "score": 0.6940723657608032,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-02",
+          "score": 0.6929095387458801,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-11",
+          "score": 0.67167729139328,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-02",
+          "score": 0.6672917008399963,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-02",
+          "score": 0.66560959815979,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-084",
+      "answerable": false,
+      "generation_status_ignored": "error",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": null,
+      "reference_quote_recall_at_5": null,
+      "retrieval_seconds": 0.017197699999996985,
+      "status": "not_applicable_no_positive_evidence"
+    },
+    {
+      "id": "RAG-085",
+      "answerable": false,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": null,
+      "reference_quote_recall_at_5": null,
+      "retrieval_seconds": 0.009076700000150595,
+      "status": "not_applicable_no_positive_evidence"
+    },
+    {
+      "id": "RAG-086",
+      "answerable": true,
+      "generation_status_ignored": "error",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.010194899999987683,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0
+      ],
+      "expected_quotes": 1,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-12",
+          "score": 0.804407000541687,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-12",
+          "score": 0.7822266817092896,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-12",
+          "score": 0.7697346210479736,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-12",
+          "score": 0.7634649276733398,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-12",
+          "score": 0.7615717649459839,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-087",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 0.5,
+      "retrieval_seconds": 0.013085799999771552,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0
+      ],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-12",
+          "score": 0.8361913561820984,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-12",
+          "score": 0.7568960189819336,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-12",
+          "score": 0.711962878704071,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-12",
+          "score": 0.7078539133071899,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-12",
+          "score": 0.7056249380111694,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-088",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.009138399999756075,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0
+      ],
+      "expected_quotes": 1,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-12",
+          "score": 0.7915208339691162,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-12",
+          "score": 0.7383536696434021,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-12",
+          "score": 0.7246893644332886,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-12",
+          "score": 0.7141857147216797,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-12",
+          "score": 0.7110435962677002,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-089",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 0.3333333333333333,
+      "retrieval_seconds": 0.008779499999945983,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0
+      ],
+      "expected_quotes": 3,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-12",
+          "score": 0.7684310674667358,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-12",
+          "score": 0.765254020690918,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-12",
+          "score": 0.7649715542793274,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-12",
+          "score": 0.7552618980407715,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-12",
+          "score": 0.753899872303009,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-090",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": 0.4,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.01083939999989525,
+      "status": "scored",
+      "matched_chunks": 2,
+      "covered_quote_indexes": [
+        0,
+        1,
+        2
+      ],
+      "expected_quotes": 3,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-12",
+          "score": 0.8041975498199463,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            1,
+            2
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-12",
+          "score": 0.7801989316940308,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-12",
+          "score": 0.7587546706199646,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-12",
+          "score": 0.7390010356903076,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-12",
+          "score": 0.736802339553833,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-091",
+      "answerable": true,
+      "generation_status_ignored": "error",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": 0.0,
+      "reference_quote_recall_at_5": 0.0,
+      "retrieval_seconds": 0.007981799999924988,
+      "status": "scored",
+      "matched_chunks": 0,
+      "covered_quote_indexes": [],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-12",
+          "score": 0.7887172102928162,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-12",
+          "score": 0.781500518321991,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-12",
+          "score": 0.7689130902290344,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-12",
+          "score": 0.7351245284080505,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-12",
+          "score": 0.7283312082290649,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-092",
+      "answerable": true,
+      "generation_status_ignored": "error",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": 0.6,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.008626899999853777,
+      "status": "scored",
+      "matched_chunks": 3,
+      "covered_quote_indexes": [
+        0,
+        1
+      ],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-12",
+          "score": 0.8100967407226562,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-12",
+          "score": 0.79815673828125,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            1
+          ]
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-12",
+          "score": 0.7930658459663391,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-12",
+          "score": 0.7787725925445557,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-12",
+          "score": 0.7625235319137573,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RAG-093",
+      "answerable": true,
+      "generation_status_ignored": "error",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 0.5,
+      "retrieval_seconds": 0.009342399999695772,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        0
+      ],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-12",
+          "score": 0.8233263492584229,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-12",
+          "score": 0.773040235042572,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0
+          ]
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-12",
+          "score": 0.7714981436729431,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-12",
+          "score": 0.7417283058166504,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-12",
+          "score": 0.7288491725921631,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-094",
+      "answerable": true,
+      "generation_status_ignored": "error",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": 0.4,
+      "reference_quote_recall_at_5": 1.0,
+      "retrieval_seconds": 0.011972900000273512,
+      "status": "scored",
+      "matched_chunks": 2,
+      "covered_quote_indexes": [
+        0,
+        1
+      ],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-12",
+          "score": 0.8395864367485046,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            0,
+            1
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-12",
+          "score": 0.8039363622665405,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-12",
+          "score": 0.7728163599967957,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-12",
+          "score": 0.7682031393051147,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-12",
+          "score": 0.7666043043136597,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "RAG-095",
+      "answerable": true,
+      "generation_status_ignored": "error",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 0.6666666666666666,
+      "retrieval_seconds": 0.012035499999910826,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        1,
+        2
+      ],
+      "expected_quotes": 3,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-12",
+          "score": 0.8045589923858643,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-12",
+          "score": 0.7908724546432495,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            1,
+            2
+          ]
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-12",
+          "score": 0.783781111240387,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-12",
+          "score": 0.7713442444801331,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-12",
+          "score": 0.76860111951828,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-096",
+      "answerable": true,
+      "generation_status_ignored": "error",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": 0.0,
+      "reference_quote_recall_at_5": 0.0,
+      "retrieval_seconds": 0.012119100000290928,
+      "status": "scored",
+      "matched_chunks": 0,
+      "covered_quote_indexes": [],
+      "expected_quotes": 2,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-12",
+          "score": 0.818130373954773,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-12",
+          "score": 0.8133606910705566,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-12",
+          "score": 0.8127809166908264,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-12",
+          "score": 0.8058322668075562,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-12",
+          "score": 0.7997353076934814,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-097",
+      "answerable": true,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 0.3333333333333333,
+      "retrieval_seconds": 0.008185400000002119,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        2
+      ],
+      "expected_quotes": 3,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-12",
+          "score": 0.7581169009208679,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-12",
+          "score": 0.7547298669815063,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-12",
+          "score": 0.7328240275382996,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            2
+          ]
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-12",
+          "score": 0.7213805913925171,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-12",
+          "score": 0.7183976769447327,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-098",
+      "answerable": true,
+      "generation_status_ignored": "error",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": 0.2,
+      "reference_quote_recall_at_5": 0.3333333333333333,
+      "retrieval_seconds": 0.012468999999782682,
+      "status": "scored",
+      "matched_chunks": 1,
+      "covered_quote_indexes": [
+        2
+      ],
+      "expected_quotes": 3,
+      "ranked_diagnostics": [
+        {
+          "rank": 1,
+          "source_id": "PUB-12",
+          "score": 0.8074805736541748,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": [
+            2
+          ]
+        },
+        {
+          "rank": 2,
+          "source_id": "PUB-12",
+          "score": 0.7614913582801819,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 3,
+          "source_id": "PUB-12",
+          "score": 0.7600975632667542,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 4,
+          "source_id": "PUB-12",
+          "score": 0.7577509880065918,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        },
+        {
+          "rank": 5,
+          "source_id": "PUB-12",
+          "score": 0.753099799156189,
+          "score_type": "cosine_similarity",
+          "matched_quote_indexes": []
+        }
+      ]
+    },
+    {
+      "id": "RAG-099",
+      "answerable": false,
+      "generation_status_ignored": "error",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": null,
+      "reference_quote_recall_at_5": null,
+      "retrieval_seconds": 0.009499799999957759,
+      "status": "not_applicable_no_positive_evidence"
+    },
+    {
+      "id": "RAG-100",
+      "answerable": false,
+      "generation_status_ignored": "completed",
+      "returned_chunks": 5,
+      "reference_status": "source_verified_draft_not_human_approved",
+      "reference_match_precision_at_5": null,
+      "reference_quote_recall_at_5": null,
+      "retrieval_seconds": 0.007582999999613094,
+      "status": "not_applicable_no_positive_evidence"
+    }
+  ]
+}

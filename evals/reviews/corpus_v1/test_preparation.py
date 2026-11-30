@@ -5,7 +5,6 @@ import json
 from io import BytesIO
 from pathlib import Path
 import re
-import subprocess
 import tempfile
 import unittest
 
@@ -58,12 +57,12 @@ class PreparationChecks(unittest.TestCase):
             with self.subTest(path=row["path"]):
                 self.assertEqual(sha256((ROOT / row["path"]).read_bytes()), row["sha256"])
 
-    def test_protected_orion_hash_and_tracked_files_are_unchanged(self):
+    def test_protected_orion_hash_and_app_files_are_unchanged(self):
         self.assertEqual(
             sha256((ROOT / "evals/fixtures/phase2/orion-field-notes.md").read_bytes()),
             "1805aa858953f25f1dd67c357bb1ff4243b5c5d1b5fd3b811e35ee6c1c4fa42b",
         )
-        subprocess.run(["git", "diff", "--quiet", "HEAD", "--"], cwd=ROOT, check=True)
+        check_preparation_scope()
 
     def test_all_pdf_prose_and_code_survive_extraction(self):
         pages = json.loads((REVIEW / "atlas_extracted_pages.json").read_text(encoding="utf-8"))["pages"]

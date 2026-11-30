@@ -6,7 +6,7 @@ import httpx
 import pytest
 
 
-RUNNER_PATH = Path(__file__).resolve().parents[2] / "eval-datasets/chat-answering/run.py"
+RUNNER_PATH = Path(__file__).resolve().parents[2] / "evals/chat-answering/run.py"
 spec = importlib.util.spec_from_file_location("chotu_golden_runner", RUNNER_PATH)
 runner = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(runner)

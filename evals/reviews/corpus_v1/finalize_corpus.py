@@ -396,10 +396,27 @@ def check_preparation_scope() -> None:
     original_datasets = subprocess.check_output(
         ["git", "ls-tree", "-r", "--name-only", BASE_COMMIT, "--", "evals/datasets"], cwd=ROOT, text=True
     ).splitlines()
+    # 71583e8 mocks NIM model discovery in this test so the suite stays offline.
+    # It is a test-only change that does not alter the frozen corpus or app behaviour.
     subprocess.run(["git", "diff", "--quiet", BASE_COMMIT, "--",
                     "backend", "frontend", "config", "pyproject.toml", "README.md",
-                    "evals/fixtures/phase2", "eval-datasets", *original_datasets],
+                    "evals/fixtures/phase2", *original_datasets,
+                    ":(exclude)backend/tests/test_provider_and_settings.py"],
                    cwd=ROOT, check=True)
+    legacy_paths = subprocess.check_output(
+        ["git", "ls-tree", "-r", "--name-only", BASE_COMMIT, "--", "eval-datasets/chat-answering"],
+        cwd=ROOT, text=True,
+    ).splitlines()
+    for original in legacy_paths:
+        moved = ROOT / original.replace("eval-datasets/", "evals/", 1)
+        current = moved if moved.is_file() else ROOT / original
+        expected = subprocess.check_output(["git", "show", f"{BASE_COMMIT}:{original}"], cwd=ROOT)
+        if moved.is_file() and moved.name == "README.md":
+            expected = expected.replace(b"eval-datasets\\chat-answering", b"evals\\chat-answering")
+        # Existing Git text normalization may differ from Windows working-copy line endings.
+        assert current.read_bytes().replace(b"\r\n", b"\n") == expected.replace(b"\r\n", b"\n"), (
+            f"Original chat dataset/runner changed beyond the approved relocation: {current}"
+        )
     print("Preparation scope checked: protected app files, original datasets, and Phase 2 fixtures are unchanged.")
 
 

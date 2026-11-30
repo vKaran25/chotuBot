@@ -1,0 +1,110 @@
+{
+  "status": "source_verified_draft_not_human_approved",
+  "note": "Supporting excerpts selected from the supplied PDFs for the existing approved answers. Exact page text is verified at evaluation time. These are not exhaustive relevance judgments or newly human-approved golden labels.",
+  "cases": {
+    "RAG-071": [
+      {"doc_id": "PUB-11", "page": 12, "quote": "Example: Single-agent research agent"},
+      {"doc_id": "PUB-11", "page": 13, "quote": "Claude leverages its native parallel tool calling capability to execute multiple tools simultaneously"}
+    ],
+    "RAG-072": [
+      {"doc_id": "PUB-11", "page": 12, "quote": "before scaling to multi-agent systems, consider whether adding specialized skills to your single agent might achieve your accuracy requirements more efficiently"},
+      {"doc_id": "PUB-11", "page": 12, "quote": "equipping agents with specialized domain knowledge, workflows, and best practices that extend beyond their base training"}
+    ],
+    "RAG-073": [
+      {"doc_id": "PUB-11", "page": 14, "quote": "for complex tasks requiring pursuit of multiple independent directions simultaneously, multi-agent systems outperform single-agent systems by 90.2%"},
+      {"doc_id": "PUB-11", "page": 14, "quote": "simple queries shouldn't trigger expensive multi-agent workflows"}
+    ],
+    "RAG-074": [
+      {"doc_id": "PUB-11", "page": 7, "quote": "achieves up to 86% resolution rates"},
+      {"doc_id": "PUB-11", "page": 7, "quote": "The platform delivers a 51% average resolution rate out of the box (before customization)"}
+    ],
+    "RAG-075": [
+      {"doc_id": "PUB-11", "page": 15, "quote": "tools include pagination, range selection, filtering, and truncation with sensible defaults, capping responses at manageable sizes (something like 25,000 tokens) to prevent context exhaustion"}
+    ],
+    "RAG-076": [
+      {"doc_id": "PUB-11", "page": 15, "quote": "context editing automatically clears stale tool calls and results when you approach token limits while keeping conversation flow intact"},
+      {"doc_id": "PUB-11", "page": 15, "quote": "memory tools let your agents store and retrieve information outside the context window through file-based systems that persist across sessions"}
+    ],
+    "RAG-077": [
+      {"doc_id": "PUB-11", "page": 17, "quote": "Blackboard architectures provide shared knowledge repositories where all agents can read from and write to a central knowledge repository acting as collective memory"},
+      {"doc_id": "PUB-11", "page": 17, "quote": "coordination emerges from agent interactions rather than being imposed by a central authority"}
+    ],
+    "RAG-078": [
+      {"doc_id": "PUB-11", "page": 20, "quote": "when there's no clear conflict resolution strategy to handle contradictory results from each agent"}
+    ],
+    "RAG-079": [
+      {"doc_id": "PUB-11", "page": 19, "quote": "Avoid sequential workflows for processes that include only a few stages that a single agent can accomplish effectively, when agents need to collaborate rather than hand off work, or when the workflow requires backtracking or iteration."},
+      {"doc_id": "PUB-11", "page": 21, "quote": "Use evaluator-optimizer workflows when clear evaluation criteria exist and iterative refinement provides demonstrable value through AI feedback loops."}
+    ],
+    "RAG-080": [
+      {"doc_id": "PUB-11", "page": 22, "quote": "iteratively improves documentation until all criteria are met"},
+      {"doc_id": "PUB-11", "page": 22, "quote": "This process typically runs 2-4 cycles"}
+    ],
+    "RAG-081": [
+      {"doc_id": "PUB-11", "page": 22, "quote": "While no production systems currently implement true dynamic creation, the technical foundations exist across multiple research projects and experimental frameworks like AutoGen or Semantic Kernel."},
+      {"doc_id": "PUB-11", "page": 22, "quote": "organizations should approach this as experimental territory"}
+    ],
+    "RAG-082": [
+      {"doc_id": "PUB-11", "page": 15, "quote": "Subagents can also have their own subagents"},
+      {"doc_id": "PUB-11", "page": 15, "quote": "only interacts with the subagent team leader and remains unaware of further delegation"}
+    ],
+    "RAG-083": [
+      {"doc_id": "PUB-11", "page": 8, "quote": "The system achieves a 90% reduction in operational work time and a 15% increase in customer return on ad spend (ROAS)"}
+    ],
+    "RAG-086": [
+      {"doc_id": "PUB-12", "page": 7, "quote": "7 Ready Running I/O done 8 Ready Running Process1 now done 9 Running"}
+    ],
+    "RAG-087": [
+      {"doc_id": "PUB-12", "page": 8, "quote": "char *mem; // Start of process memory uint sz; // Size of process memory"},
+      {"doc_id": "PUB-12", "page": 11, "quote": "We have been using an older version (2012-01-30-1-g1c41342) and hence some examples in the book may not match the latest in the source."}
+    ],
+    "RAG-088": [
+      {"doc_id": "PUB-12", "page": 8, "quote": "enum proc_state { UNUSED, EMBRYO, SLEEPING, RUNNABLE, RUNNING, ZOMBIE };"}
+    ],
+    "RAG-089": [
+      {"doc_id": "PUB-12", "page": 19, "quote": "We define response time as the time from when the job arrives in a system to the first time it is scheduled"},
+      {"doc_id": "PUB-12", "page": 19, "quote": "Tresponse = Tf irstrun − Tarrival"},
+      {"doc_id": "PUB-12", "page": 19, "quote": "Some define it slightly differently, e.g., to also include the time until the job produces some kind of “response”"}
+    ],
+    "RAG-090": [
+      {"doc_id": "PUB-12", "page": 18, "quote": "given our assumptions about jobs all arriving at the same time, we could prove that SJF is indeed an optimal scheduling algorithm"},
+      {"doc_id": "PUB-12", "page": 18, "quote": "assume A arrives at t = 0 and needs to run for 100 seconds, whereas B and C arrive at t = 10 and each need to run for 10 seconds"},
+      {"doc_id": "PUB-12", "page": 18, "quote": "they still are forced to wait until A has completed"}
+    ],
+    "RAG-091": [
+      {"doc_id": "PUB-12", "page": 18, "quote": "B and C arrive at t = 10 and each need to run for 10 seconds"},
+      {"doc_id": "PUB-12", "page": 18, "quote": "is 103.33 seconds ( 100+(110−10)+(120−10) 3 )"}
+    ],
+    "RAG-092": [
+      {"doc_id": "PUB-12", "page": 19, "quote": "The result is a much-improved average turnaround time: 50 seconds"},
+      {"doc_id": "PUB-12", "page": 20, "quote": "0 for job A, 0 for B, and 10 for C (average: 3.33)"}
+    ],
+    "RAG-093": [
+      {"doc_id": "PUB-12", "page": 21, "quote": "The average response time of RR is: 0+1+2 3 = 1"},
+      {"doc_id": "PUB-12", "page": 21, "quote": "A finishes at 13, B at 14, and C at 15, for an average of 14"}
+    ],
+    "RAG-094": [
+      {"doc_id": "PUB-12", "page": 23, "quote": "A common approach is to treat each 10-ms sub-job of A as an indepen- dent job"},
+      {"doc_id": "PUB-12", "page": 23, "quote": "the CPU being used by one process while waiting for the I/O of another process to complete"}
+    ],
+    "RAG-095": [
+      {"doc_id": "PUB-12", "page": 29, "quote": "before the allotment is up, it stays at the same priority level (i.e., its allotment is reset)"},
+      {"doc_id": "PUB-12", "page": 34, "quote": "Whether it uses its allotment in one long burst or many small ones should not matter."},
+      {"doc_id": "PUB-12", "page": 34, "quote": "keep track; once a process has used its allotment, it is demoted to the next priority queue"}
+    ],
+    "RAG-096": [
+      {"doc_id": "PUB-12", "page": 34, "quote": "keep track; once a process has used its allotment, it is demoted to the next priority queue"},
+      {"doc_id": "PUB-12", "page": 34, "quote": "Whether it uses its allotment in one long burst or many small ones should not matter."}
+    ],
+    "RAG-097": [
+      {"doc_id": "PUB-12", "page": 32, "quote": "not to starve: by sitting in the top queue, a job will share the CPU"},
+      {"doc_id": "PUB-12", "page": 32, "quote": "if a CPU-bound job has become interactive, the scheduler treats it properly once it has received the priority boost"},
+      {"doc_id": "PUB-12", "page": 34, "quote": "With better accounting in place (right), regardless of the I/O behavior of the process, it slowly moves down the queues, and thus cannot gain an unfair share of the CPU."}
+    ],
+    "RAG-098": [
+      {"doc_id": "PUB-12", "page": 36, "quote": "A & B run in round-robin fash- ion using the time slice (quantum length) of the given queue"},
+      {"doc_id": "PUB-12", "page": 29, "quote": "The allotment is the amount of time a job can spend at a given priority level before the scheduler reduces its priority."},
+      {"doc_id": "PUB-12", "page": 35, "quote": "two jobs run for 20 ms at the highest queue (with a 10-ms time slice)"}
+    ]
+  }
+}
