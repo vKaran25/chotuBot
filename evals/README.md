@@ -1,5 +1,32 @@
 # RAG evaluation — start here
 
+## Current scope: retrieval only, no judge
+
+The judge workflow below is historical and is not being run. Evaluate the saved
+100-question retrieval traces without calling a model or changing retrieval:
+
+```powershell
+python -B -m evals.retrieval_eval --trace evals/reports/p2-live-instrumented-20261130.json --out evals/reports/p2-retrieval-only.json --public-out evals/results/phase2-retrieval-public.json
+```
+
+This reports **reference-match Precision@5** (chunks containing a complete
+reference quote divided by five) and **reference-quote Recall@5** (distinct
+reference quotes found divided by those expected, averaged per question).
+Source identity, PDF page or text line range must match. Unicode ligatures and
+whitespace are normalized; there is no fuzzy matching or LLM judging.
+
+These are strict evidence-match diagnostics, **not exhaustive semantic relevance
+scores or atomic-claim recall**. Relevant alternative wording and quotes split
+across chunks may not match. Existing approved quote results are separated from
+the new PDF excerpts in `annotations/retrieval-evidence-v2.json`, which are
+source-verified drafts, not human-approved additions to the golden dataset.
+The original questions/answers are unchanged. No-answer recall is N/A.
+All 100 traces are processed, including the 26 generation errors; answer generation
+does not affect these retrieval measurements. Full reports and the trace stay
+local because they quote the private PDFs. `--public-out` writes the same counts
+with the verbatim quotes removed; `evals/PROOF.md` explains the numbers and how
+to verify them. Retrieval timing and index size are reused from the captured run.
+
 ## DeepEval Phase 2 → Phase 3 workflow
 
 The approved dataset already lives here. Do not create another dataset.
