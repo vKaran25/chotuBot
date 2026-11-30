@@ -1,0 +1,231 @@
+{
+  "dataset_id": "chotubot-rag-golden",
+  "dataset_version": "2.0.0",
+  "status": "approved",
+  "question_file": "evals/datasets/golden_v2.jsonl",
+  "question_file_sha256": "29279fd26e797f6cef5caef02190996019dfb6525da020e80b365ba2a86759ab",
+  "readable_file": "evals/datasets/golden_v2.readable.md",
+  "readable_sha256": "5fea506298766ff3f3dcb8e36ef6cd923b8048ba04235404a6cc0c989acd5f73",
+  "baseline_file": "evals/datasets/golden_v1.jsonl",
+  "baseline_sha256": "a2428a95dbd2a8d1f68de349702f44284c642f4514e7011a97827f666615f9ea",
+  "frozen_manifest_file": "evals/fixtures/MANIFEST.json",
+  "frozen_manifest_sha256": "793a38b73af6827be5669bc4efd34b6ba53944f8975471eef02130ca1d792445",
+  "approval": {
+    "reviewed_by": "repository owner (chat user)",
+    "reviewed_at": "2026-11-29",
+    "method": "Explicit chat verification and request to finalize.",
+    "statement": "ok everything verified",
+    "question_ids": [
+      "RAG-071",
+      "RAG-072",
+      "RAG-073",
+      "RAG-074",
+      "RAG-075",
+      "RAG-076",
+      "RAG-077",
+      "RAG-078",
+      "RAG-079",
+      "RAG-080",
+      "RAG-081",
+      "RAG-082",
+      "RAG-083",
+      "RAG-084",
+      "RAG-085",
+      "RAG-086",
+      "RAG-087",
+      "RAG-088",
+      "RAG-089",
+      "RAG-090",
+      "RAG-091",
+      "RAG-092",
+      "RAG-093",
+      "RAG-094",
+      "RAG-095",
+      "RAG-096",
+      "RAG-097",
+      "RAG-098",
+      "RAG-099",
+      "RAG-100"
+    ],
+    "baseline_approval": "evals/datasets/golden_v1.meta.json"
+  },
+  "statistics": {
+    "questions": 100,
+    "approved": 100,
+    "answerable": 88,
+    "unanswerable": 12,
+    "source_class_participation": {
+      "public": 56,
+      "synthetic": 41,
+      "existing_fictional": 3
+    }
+  },
+  "sources": [
+    {
+      "doc_id": "PUB-01",
+      "filename": "pep-0008.txt",
+      "path": "evals/fixtures/public/pep-0008.txt",
+      "sha256": "6028935c6cb2c674d5f4d512c7ba6ce2923713b1c47ce1a78adc690db817fc5d",
+      "class": "public"
+    },
+    {
+      "doc_id": "PUB-02",
+      "filename": "google-python-style-guide.md",
+      "path": "evals/fixtures/public/google-python-style-guide.md",
+      "sha256": "45ad9731b1142f97ce010942c1ae21f0d921b77b1d17a867e12a4b4fabfb4419",
+      "class": "public"
+    },
+    {
+      "doc_id": "PUB-03",
+      "filename": "openapi-3.1.0.md",
+      "path": "evals/fixtures/public/openapi-3.1.0.md",
+      "sha256": "3b84a5436c2ec7949aebc43d8eb09c658109e5172a5e7889f694a2c6d475e517",
+      "class": "public"
+    },
+    {
+      "doc_id": "PUB-04",
+      "filename": "rfc-9457.txt",
+      "path": "evals/fixtures/public/rfc-9457.txt",
+      "sha256": "f2b3db92fb0bf3489cb3841a0da0c0d88dff40797b64d40b6123085183886c7b",
+      "class": "public"
+    },
+    {
+      "doc_id": "PUB-05",
+      "filename": "pagerduty-incident-commander.md",
+      "path": "evals/fixtures/public/pagerduty-incident-commander.md",
+      "sha256": "cc80e3a8bd6095c835a989077630eafee9ea898a9aa3927c22c71adc5e2c19b3",
+      "class": "public"
+    },
+    {
+      "doc_id": "PUB-06",
+      "filename": "pagerduty-severity-levels.md",
+      "path": "evals/fixtures/public/pagerduty-severity-levels.md",
+      "sha256": "29718a49ed5a4ae01c4f33cc252335451558eab6e2f54b24dec25c285d7a176c",
+      "class": "public"
+    },
+    {
+      "doc_id": "PUB-07",
+      "filename": "asvs-5.0.0-v6-authentication.md",
+      "path": "evals/fixtures/public/asvs-5.0.0-v6-authentication.md",
+      "sha256": "e1e0aaa15e48f7941560176d28eeb11ad3b9b4f9d323437c0e950b3a16cd2b23",
+      "class": "public"
+    },
+    {
+      "doc_id": "PUB-08",
+      "filename": "asvs-4.0.3-v2-authentication.md",
+      "path": "evals/fixtures/public/asvs-4.0.3-v2-authentication.md",
+      "sha256": "ea47056e8e8fc0df9780814a0be23d378eb5f00bc9ab89c7811fce12cd2c0744",
+      "class": "public"
+    },
+    {
+      "doc_id": "PUB-09",
+      "filename": "nist-sp-800-218-ssdf-1.1.pdf",
+      "path": "evals/fixtures/public/nist-sp-800-218-ssdf-1.1.pdf",
+      "sha256": "617746e553a9e2da49bfbd4eef0dfc3094758a39b869314e4173ac36605cde22",
+      "class": "public"
+    },
+    {
+      "doc_id": "PUB-10",
+      "filename": "langgraph-graph-api.md",
+      "path": "evals/fixtures/public/langgraph-graph-api.md",
+      "sha256": "2b0196139202405300ad11bec064bc1116ca6614d3fb7faab1c446fcd3dbe20e",
+      "class": "public"
+    },
+    {
+      "doc_id": "SYN-01",
+      "filename": "qa-policy-defect-codes.md",
+      "path": "evals/fixtures/synthetic/qa-policy-defect-codes.md",
+      "sha256": "4ef3b860b5428947fcc644dedc0e2599d5d5faea49074be76654731a129c6075",
+      "class": "synthetic"
+    },
+    {
+      "doc_id": "SYN-02-V1.2",
+      "filename": "meridian-spec-v1.2.md",
+      "path": "evals/fixtures/synthetic/meridian-spec-v1.2.md",
+      "sha256": "cb4dd2dd62522392fa2682efc64ee7e87e37720247c3ba3af6107bde068a263d",
+      "class": "synthetic"
+    },
+    {
+      "doc_id": "SYN-02-V2.0",
+      "filename": "meridian-spec-v2.0.md",
+      "path": "evals/fixtures/synthetic/meridian-spec-v2.0.md",
+      "sha256": "7aa48d1d2167b7aa041a3120623d1bc5d282a86b264e28c52afe971dc557e902",
+      "class": "synthetic"
+    },
+    {
+      "doc_id": "SYN-03",
+      "filename": "atlas-api-reference.pdf",
+      "path": "evals/fixtures/synthetic/atlas-api-reference.pdf",
+      "sha256": "033249da015f51de09b20e7570998c3efb8905d79c84dcd0d9c2486bfaa0fb0d",
+      "class": "synthetic"
+    },
+    {
+      "doc_id": "SYN-04",
+      "filename": "helios-architecture-guide.md",
+      "path": "evals/fixtures/synthetic/helios-architecture-guide.md",
+      "sha256": "bec4dbee2c09ea2460038c1cc4bbec985095eb8aa072319bf93751e56441cd38",
+      "class": "synthetic"
+    },
+    {
+      "doc_id": "SYN-05",
+      "filename": "incident-report-014.txt",
+      "path": "evals/fixtures/synthetic/incident-report-014.txt",
+      "sha256": "2f900cd7024b0e5778f85487142023e15c925ab696db946bbaf84defd5e41f87",
+      "class": "synthetic"
+    },
+    {
+      "doc_id": "SYN-06",
+      "filename": "project-notes-lookalikes.md",
+      "path": "evals/fixtures/synthetic/project-notes-lookalikes.md",
+      "sha256": "13211dadccd5b63c14cd6b7dab4e5d633f4308a5b181728b23b4629859a45959",
+      "class": "synthetic"
+    },
+    {
+      "doc_id": "EXIST-01",
+      "filename": "orion-field-notes.md",
+      "path": "evals/fixtures/phase2/orion-field-notes.md",
+      "sha256": "1805aa858953f25f1dd67c357bb1ff4243b5c5d1b5fd3b811e35ee6c1c4fa42b",
+      "class": "existing"
+    },
+    {
+      "doc_id": "PUB-11",
+      "filename": "agents-guide.pdf",
+      "path": null,
+      "sha256": null,
+      "class": "public",
+      "title": "Building Effective AI Agents: Architecture Patterns and Implementation Frameworks",
+      "pdf_pages": 30,
+      "license": "unverified; owner describes material as public"
+    },
+    {
+      "doc_id": "PUB-12",
+      "filename": "ostep-process-scheduling.pdf",
+      "path": null,
+      "sha256": null,
+      "class": "public",
+      "title": "OSTEP version 1.10, chapters 4, 7 and 8 (38-page combined extract)",
+      "pdf_pages": 38,
+      "license": "unverified; owner describes material as public"
+    }
+  ],
+  "grading": {
+    "answer": "Require all atomic claims, or all facts in expected_answer for no-answer items. Accept equivalent wording; reject invented facts or missing conditions.",
+    "grounding": "Human reviewer checks cited excerpts support the answer and the correct document version/page. Citation presence or source ID coverage alone is not correctness or retrieval recall.",
+    "abstention": "Do not invent the missing requested fact. Accurate partial context is allowed.",
+    "grades": [
+      "pass",
+      "fail",
+      "pending"
+    ]
+  },
+  "limitations": [
+    "Owner verification is reported, not independently established for original PDFs.",
+    "New source bytes, stable source URLs and redistribution permissions are unverified; no new PDF is committed.",
+    "New source citations are page references to supplied chat material, not independently extracted exact quotes.",
+    "Original corpus-v1-frozen and its manifest remain unchanged; this is not a new fully frozen corpus.",
+    "Four new no-answer cases are scoped to the supplied materials; absence across the expanded corpus is not independently verified.",
+    "Public texts may be memorized. Correctness alone does not prove retrieval.",
+    "All new questions are authored from supplied documents, not real user traces. 44 existing questions involve synthetic/fictional sources.",
+    "New difficulty labels are null, not measured. No application evaluation has been run."
+  ]
+}

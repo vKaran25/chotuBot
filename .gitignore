@@ -30,3 +30,13 @@ AGENTS.md
 CLAUDE.md
 .claude/
 evals/reports/
+
+# User-provided PDF originals (redistribution permissions not yet verified)
+/3_ques_dataset/*
+!/3_ques_dataset/README.md
+
+# Local-only corpus additions; hashes and permissions are in evals/contract.json.
+/evals/fixtures/private/*
+!/evals/fixtures/private/README.md
+.deepeval/
+.deepeval*

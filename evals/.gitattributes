@@ -1,0 +1,4 @@
+# Stable bytes for frozen contracts and scoring-code fingerprints across checkouts.
+/contract.json -text
+/*.py text eol=lf
+/tests/*.py text eol=lf

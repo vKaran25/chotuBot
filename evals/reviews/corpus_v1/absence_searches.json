@@ -1,0 +1,1639 @@
+[
+  {
+    "question_id": "RAG-063",
+    "scope": "All 18 retrieval documents only",
+    "method": "Case-insensitive literal phrase search with whitespace matching, plus inspection of related source passages.",
+    "terms": [
+      {
+        "term": "Cinder Vault",
+        "matches_by_document": [
+          {
+            "doc_id": "SYN-06",
+            "occurrences": 4,
+            "sample_contexts": [
+              {
+                "location": "Portfolio notes: similar names, separate projects > Cinder Vault",
+                "excerpt": "udget. Those omissions must not be filled using AB-17's\ndemonstration date or pilot allocation.\n\n## Cinder Vault\n\nCinder Vault has portfolio key `CV-204`. Its lead is Oren Hale, and its\npurpose is to archive signed instrument calibration certificates. "
+              },
+              {
+                "location": "Portfolio notes: similar names, separate projects > Cinder Vault",
+                "excerpt": "missions must not be filled using AB-17's\ndemonstration date or pilot allocation.\n\n## Cinder Vault\n\nCinder Vault has portfolio key `CV-204`. Its lead is Oren Hale, and its\npurpose is to archive signed instrument calibration certificates. Its\napproved s"
+              },
+              {
+                "location": "Portfolio notes: similar names, separate projects > Cinder Vale",
+                "excerpt": "lies no data-retention duration, storage\ncluster, or technical API endpoint. The similarity between Cinder\nVault and Cinder Vale creates no authority to borrow those facts\nfrom the archive project.\n\n## Solace Grid\n\nSolace Grid has portfolio key `SG-32`"
+              }
+            ],
+            "contexts_truncated": true
+          }
+        ]
+      },
+      {
+        "term": "CV-204",
+        "matches_by_document": [
+          {
+            "doc_id": "SYN-06",
+            "occurrences": 2,
+            "sample_contexts": [
+              {
+                "location": "Portfolio notes: similar names, separate projects > Cinder Vault",
+                "excerpt": "g AB-17's\ndemonstration date or pilot allocation.\n\n## Cinder Vault\n\nCinder Vault has portfolio key `CV-204`. Its lead is Oren Hale, and its\npurpose is to archive signed instrument calibration certificates. Its\napproved storage location is the fic"
+              },
+              {
+                "location": "Portfolio notes: similar names, separate projects > Naming and handover practice",
+                "excerpt": " Calibration-record migration |\n| ABS-71 | Aster Bridges | Classroom sensor-bridge teaching kit |\n| CV-204 | Cinder Vault | Signed calibration-certificate archive |\n| CVL-240 | Cinder Vale | Operator accessibility workshops |\n| SG-32 | Solace Gri"
+              }
+            ],
+            "contexts_truncated": false
+          }
+        ]
+      },
+      {
+        "term": "budget",
+        "matches_by_document": [
+          {
+            "doc_id": "PUB-09",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "PDF page 3",
+                "excerpt": "r such systems. This guideline is consistent with the requirements of the Office of Management \nand Budget (OMB) Circular A-130. \nNothing in this publication should be taken to contradict the standards and guidelines made mandatory and \nbinding o"
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "SYN-06",
+            "occurrences": 10,
+            "sample_contexts": [
+              {
+                "location": "Portfolio notes: similar names, separate projects > Reading these notes",
+                "excerpt": "use\ndifferent teams chose them independently. A shared word does not imply a\nshared owner, a shared budget, or a common delivery commitment. Facts belong\nto the exact project heading under which they are recorded.\n\nThe register is a working snaps"
+              },
+              {
+                "location": "Portfolio notes: similar names, separate projects > Aster Bridge",
+                "excerpt": "October 2026.\nThat is a demonstration date, not a production-launch commitment.\n\nThe approved pilot budget is 84,000 fictional credits. It covers migration\ntooling and operator training for that pilot. It does not include a general\nallowance for "
+              },
+              {
+                "location": "Portfolio notes: similar names, separate projects > Aster Bridges",
+                "excerpt": "us is design review. The pilot demonstration is scheduled for\n19 November 2026.\n\nThe approved pilot budget is 48,000 fictional credits. The sponsor is the\nLearning Devices group. This is not a second phase of Aster Bridge:\nit has different users,"
+              }
+            ],
+            "contexts_truncated": true
+          }
+        ]
+      },
+      {
+        "term": "allocation",
+        "matches_by_document": [
+          {
+            "doc_id": "SYN-04",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "Helios Assembly architecture guide > Runtime components > Lease Dispatcher > Handoff and observations",
+                "excerpt": "y to obtain a decision.\n\nFairness is evaluated inside a workspace before applying the\nshared worker allocation. The service makes no guarantee that\nsequences from unrelated workspaces will be served in numeric\norder. A dashboard presenting such an or"
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "SYN-06",
+            "occurrences": 4,
+            "sample_contexts": [
+              {
+                "location": "Portfolio notes: similar names, separate projects > Aster Bridges",
+                "excerpt": "and\nno renewal budget. Those omissions must not be filled using AB-17's\ndemonstration date or pilot allocation.\n\n## Cinder Vault\n\nCinder Vault has portfolio key `CV-204`. Its lead is Oren Hale, and its\npurpose is to archive signed instrument calibrat"
+              },
+              {
+                "location": "Portfolio notes: similar names, separate projects > Cinder Vale",
+                "excerpt": "The working status is enrollment open.\n\nThe approved event budget is 12,500 fictional credits. That allocation\nis for the workshop series, not certificate storage. The sponsor is\nthe Visitor Practice group. Registration materials must distinguish\nthe"
+              },
+              {
+                "location": "Portfolio notes: similar names, separate projects > Corrections and missing information",
+                "excerpt": "\n\nThe register's review process considers each project's entry separately.\nVerifying Aster Bridge's allocation does not verify Aster Bridges'\nallocation, and confirming the East Archive cluster does not resolve\nCinder Vale's missing storage informati"
+              }
+            ],
+            "contexts_truncated": true
+          }
+        ]
+      },
+      {
+        "term": "credits",
+        "matches_by_document": [
+          {
+            "doc_id": "SYN-06",
+            "occurrences": 4,
+            "sample_contexts": [
+              {
+                "location": "Portfolio notes: similar names, separate projects > Aster Bridge",
+                "excerpt": "onstration date, not a production-launch commitment.\n\nThe approved pilot budget is 84,000 fictional credits. It covers migration\ntooling and operator training for that pilot. It does not include a general\nallowance for replacing laboratory equipme"
+              },
+              {
+                "location": "Portfolio notes: similar names, separate projects > Aster Bridges",
+                "excerpt": "lot demonstration is scheduled for\n19 November 2026.\n\nThe approved pilot budget is 48,000 fictional credits. The sponsor is the\nLearning Devices group. This is not a second phase of Aster Bridge:\nit has different users, physical materials, and acc"
+              },
+              {
+                "location": "Portfolio notes: similar names, separate projects > Cinder Vale",
+                "excerpt": "at\nMoss Hall. The working status is enrollment open.\n\nThe approved event budget is 12,500 fictional credits. That allocation\nis for the workshop series, not certificate storage. The sponsor is\nthe Visitor Practice group. Registration materials mus"
+              }
+            ],
+            "contexts_truncated": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "question_id": "RAG-064",
+    "scope": "All 18 retrieval documents only",
+    "method": "Case-insensitive literal phrase search with whitespace matching, plus inspection of related source passages.",
+    "terms": [
+      {
+        "term": "Solace Grove",
+        "matches_by_document": [
+          {
+            "doc_id": "SYN-06",
+            "occurrences": 3,
+            "sample_contexts": [
+              {
+                "location": "Portfolio notes: similar names, separate projects > Solace Grove",
+                "excerpt": "ented as evidence that the scheduling service has already\nbeen released to all research groups.\n\n## Solace Grove\n\nSolace Grove has portfolio key `SGR-23`. Its lead is Pema Noor, and its\npurpose is to create a quiet outdoor meeting area. The sponsor is\n"
+              },
+              {
+                "location": "Portfolio notes: similar names, separate projects > Solace Grove",
+                "excerpt": "nce that the scheduling service has already\nbeen released to all research groups.\n\n## Solace Grove\n\nSolace Grove has portfolio key `SGR-23`. Its lead is Pema Noor, and its\npurpose is to create a quiet outdoor meeting area. The sponsor is\nthe Campus Spa"
+              },
+              {
+                "location": "Portfolio notes: similar names, separate projects > Naming and handover practice",
+                "excerpt": "perator accessibility workshops |\n| SG-32 | Solace Grid | Shared microscope scheduling |\n| SGR-23 | Solace Grove | Outdoor meeting-area site survey |\n\nBefore sending a budget question to a lead, the coordinator compares\nthe key and purpose as well as t"
+              }
+            ],
+            "contexts_truncated": false
+          }
+        ]
+      },
+      {
+        "term": "SGR-23",
+        "matches_by_document": [
+          {
+            "doc_id": "SYN-06",
+            "occurrences": 2,
+            "sample_contexts": [
+              {
+                "location": "Portfolio notes: similar names, separate projects > Solace Grove",
+                "excerpt": "has already\nbeen released to all research groups.\n\n## Solace Grove\n\nSolace Grove has portfolio key `SGR-23`. Its lead is Pema Noor, and its\npurpose is to create a quiet outdoor meeting area. The sponsor is\nthe Campus Spaces group. Its status is s"
+              },
+              {
+                "location": "Portfolio notes: similar names, separate projects > Naming and handover practice",
+                "excerpt": " Vale | Operator accessibility workshops |\n| SG-32 | Solace Grid | Shared microscope scheduling |\n| SGR-23 | Solace Grove | Outdoor meeting-area site survey |\n\nBefore sending a budget question to a lead, the coordinator compares\nthe key and purpo"
+              }
+            ],
+            "contexts_truncated": false
+          }
+        ]
+      },
+      {
+        "term": "opening",
+        "matches_by_document": [
+          {
+            "doc_id": "PUB-01",
+            "occurrences": 3,
+            "sample_contexts": [
+              {
+                "location": "Code Lay-out > Indentation",
+                "excerpt": "h itself as a continuation line:\n\n.. code-block::\n   :class: good\n\n   # Correct:\n\n   # Aligned with opening delimiter.\n   foo = long_function_name(var_one, var_two,\n                            var_three, var_four)\n\n   # Add 4 spaces (an extra leve"
+              },
+              {
+                "location": "Code Lay-out > Indentation",
+                "excerpt": " noting that the\ncombination of a two character keyword (i.e. ``if``), plus a single space,\nplus an opening parenthesis creates a natural 4-space indent for the\nsubsequent lines of the multiline conditional.  This can produce a visual\nconflict wit"
+              },
+              {
+                "location": "Programming Recommendations > Variable Annotations",
+                "excerpt": "ept the first line.  In\n   the context of Python, the term is used to describe a style where\n   the opening parenthesis of a parenthesized statement is the last\n   non-whitespace character of the line, with subsequent lines being\n   indented until"
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "PUB-02",
+            "occurrences": 5,
+            "sample_contexts": [
+              {
+                "location": "Google Python Style Guide > 3 Python Style Rules > 3.4 Indentation",
+                "excerpt": "sion, or on separate lines, but then should be indented the\nsame as the line with the corresponding opening bracket.\n\n<div class='goodcode'></div>\n\n```python\nYes:   # Aligned with opening delimiter.\n       foo = long_function_name(var_one, var_two"
+              },
+              {
+                "location": "Google Python Style Guide > 3 Python Style Rules > 3.4 Indentation",
+                "excerpt": "h the corresponding opening bracket.\n\n<div class='goodcode'></div>\n\n```python\nYes:   # Aligned with opening delimiter.\n       foo = long_function_name(var_one, var_two,\n                                var_three, var_four)\n       meal = (spam,\n    "
+              },
+              {
+                "location": "Google Python Style Guide > 3 Python Style Rules > 3.4 Indentation",
+                "excerpt": "             var_three, var_four)\n       meal = (spam,\n               beans)\n\n       # Aligned with opening delimiter in a dictionary.\n       foo = {\n           'long_dictionary_key': value1 +\n                                  value2,\n           ."
+              }
+            ],
+            "contexts_truncated": true
+          },
+          {
+            "doc_id": "SYN-01",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "Vela Quality Office: defect classification policy > Closure and verification",
+                "excerpt": "ing a new inspection\nrecord. For a label-integrity issue, that check includes the physical label;\nreopening a preview alone is insufficient. The verifier records the tested\nbuild and describes what was compared.\n\nA ticket closes only when the veri"
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "SYN-04",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "Helios Assembly architecture guide > Worked boundary walkthroughs > Duplicate announcement during publisher recovery",
+                "excerpt": "y is already ready, both hints are stale navigation information.\nThey may be acknowledged without reopening the immutable package.\n\nThe exercise records the assembly's transition history and current epoch\nrather than treating a particular queue-me"
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "SYN-06",
+            "occurrences": 2,
+            "sample_contexts": [
+              {
+                "location": "Portfolio notes: similar names, separate projects > Solace Grove",
+                "excerpt": "beside Elm Studio.\n\nThe project has not recorded a budget in this register. It also has\nno recorded opening date. A site survey is not approval to begin\nconstruction, and a proposed location is not a booked event venue.\nThe next documented activit"
+              },
+              {
+                "location": "Portfolio notes: similar names, separate projects > Naming and handover practice",
+                "excerpt": "\nHandover notes should preserve the wording of planning milestones.\nA demonstration, a workshop, an opening, and a production launch\nare different commitments. The office does not convert one into\nanother merely to make a dashboard column look com"
+              }
+            ],
+            "contexts_truncated": false
+          }
+        ]
+      },
+      {
+        "term": "open",
+        "matches_by_document": [
+          {
+            "doc_id": "PUB-01",
+            "occurrences": 10,
+            "sample_contexts": [
+              {
+                "location": "Code Lay-out > Indentation",
+                "excerpt": "h itself as a continuation line:\n\n.. code-block::\n   :class: good\n\n   # Correct:\n\n   # Aligned with opening delimiter.\n   foo = long_function_name(var_one, var_two,\n                            var_three, var_four)\n\n   # Add 4 spaces (an extra l"
+              },
+              {
+                "location": "Code Lay-out > Indentation",
+                "excerpt": " noting that the\ncombination of a two character keyword (i.e. ``if``), plus a single space,\nplus an opening parenthesis creates a natural 4-space indent for the\nsubsequent lines of the multiline conditional.  This can produce a visual\nconflict "
+              },
+              {
+                "location": "Code Lay-out > Maximum Line Length",
+                "excerpt": "o 72\ncharacters.\n\nLimiting the required editor window width makes it possible to have\nseveral files open side by side, and works well when using code\nreview tools that present the two versions in adjacent columns.\n\nThe default wrapping in most "
+              }
+            ],
+            "contexts_truncated": true
+          },
+          {
+            "doc_id": "PUB-02",
+            "occurrences": 15,
+            "sample_contexts": [
+              {
+                "location": "Google Python Style Guide > 2 Python Language Rules > 2.4 Exceptions > 2.4.4 Decision",
+                "excerpt": "raise ValueError(f'Min. port must be at least 1024, not {minimum}.')\n        port = self._find_next_open_port(minimum)\n        if port is None:\n          raise ConnectionError(\n              f'Could not connect to service on port {minimum} or h"
+              },
+              {
+                "location": "Google Python Style Guide > 2 Python Language Rules > 2.4 Exceptions > 2.4.4 Decision",
+                "excerpt": " 1024.'\n        # The following code depends on the previous assert.\n        port = self._find_next_open_port(minimum)\n        assert port is not None\n        # The type checking of the return statement relies on the assert.\n        return port"
+              },
+              {
+                "location": "Google Python Style Guide > 3 Python Style Rules > 3.4 Indentation",
+                "excerpt": "sion, or on separate lines, but then should be indented the\nsame as the line with the corresponding opening bracket.\n\n<div class='goodcode'></div>\n\n```python\nYes:   # Aligned with opening delimiter.\n       foo = long_function_name(var_one, var_"
+              }
+            ],
+            "contexts_truncated": true
+          },
+          {
+            "doc_id": "PUB-03",
+            "occurrences": 78,
+            "sample_contexts": [
+              {
+                "location": "OpenAPI Specification",
+                "excerpt": "# OpenAPI Specification\n\n#### Version 3.1.0\n\nThe key words \"MUST\", \"MUST NOT\", \"REQUIRED\", \"SHALL\", \"SHALL NOT\", \"SHOULD\", \"SHOULD NOT\", \"RECOMMEN"
+              },
+              {
+                "location": "OpenAPI Specification > Introduction",
+                "excerpt": "ache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0.html).\n\n## Introduction\n\nThe OpenAPI Specification (OAS) defines a standard, language-agnostic interface to HTTP APIs which allows both humans and computers to discover and "
+              },
+              {
+                "location": "OpenAPI Specification > Introduction",
+                "excerpt": " understand and interact with the remote service with a minimal amount of implementation logic.\n\nAn OpenAPI definition can then be used by documentation generation tools to display the API, code generation tools to generate servers and clients "
+              }
+            ],
+            "contexts_truncated": true
+          },
+          {
+            "doc_id": "PUB-05",
+            "occurrences": 2,
+            "sample_contexts": [
+              {
+                "location": "Incident Call Procedures and Lingo > Status Updates",
+                "excerpt": "ent situation.\n\n> We are currently in a SEV-1 situation, we believe to be caused by [X]. There's an open question to [Y] who will be getting back to us in 2 minutes. In the meantime, we have posted it out that we are experiencing issues. Our ne"
+              },
+              {
+                "location": "Incident Call Procedures and Lingo > Reducing Scope",
+                "excerpt": "-off at your discretion.\n\nThere's no need to forcibly remove anyone from the call, leave the choice open. Sometimes responders prefer to remain to see how the incident eventually resolves, since they're already awake anyway.\n\n### Spinning Off S"
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "PUB-09",
+            "occurrences": 15,
+            "sample_contexts": [
+              {
+                "location": "PDF page 10",
+                "excerpt": "ices to also incorporating the SSDF practices, and how the SSDF could be \napplied in the context of open-source software. Future work will likely take the form of use cases \nso that the insights will be more readily applicable to specific types"
+              },
+              {
+                "location": "PDF page 10",
+                "excerpt": "e to specific types of development \nenvironments, and it will likely include collaboration with the open-source community and other \ngroups and organizations. \nThis document identifies secure software development practices but does not prescrib"
+              },
+              {
+                "location": "PDF page 12",
+                "excerpt": "\npractices provide flexibility for implementers, but they are also clear to avoid leaving too much \nopen to interpretation. \nAlthough most of these practices are relevant to any software development effort, some are not.  \nFor example, if devel"
+              }
+            ],
+            "contexts_truncated": true
+          },
+          {
+            "doc_id": "SYN-01",
+            "occurrences": 4,
+            "sample_contexts": [
+              {
+                "location": "Vela Quality Office: defect classification policy > Distinguishing similar identifiers > DEF-0417 and DEF-0471",
+                "excerpt": " to the receiver as well as the identifier. The\ntemporary workaround for DEF-0471 is to close and reopen the preview panel\nbefore confirmation. There is no approved shipping workaround for DEF-0417;\nthe affected labels remain quarantined until "
+              },
+              {
+                "location": "Vela Quality Office: defect classification policy > Distinguishing similar identifiers > DEF-0608 and DEF-0680",
+                "excerpt": "ent. For\nDEF-0608, no new capture begins. For DEF-0680, the full inspection image is\navailable when opened from the inspection record, even though its thumbnail is\nblank. Operators should first check the full image through that record. They\nmus"
+              },
+              {
+                "location": "Vela Quality Office: defect classification policy > Triage and escalation",
+                "excerpt": "to the release coordinator.\nThe team follows the more protective response while the disagreement is open.\nEscalation is not permission to merge two tickets that describe different\nphysical outcomes. Related tickets may link to a shared investig"
+              }
+            ],
+            "contexts_truncated": true
+          },
+          {
+            "doc_id": "SYN-02-V2.0",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "Meridian Relay product specification, version 2.0 > Capacity contract",
+                "excerpt": "g and includes JSON punctuation and field names. The gateway limit\ncounts active registrations, not open network connections. Closing a\nconnection therefore does not free a registration slot.\n\nThe service validates the entire request before acc"
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "SYN-04",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "Helios Assembly architecture guide > Worked boundary walkthroughs > Duplicate announcement during publisher recovery",
+                "excerpt": "y is already ready, both hints are stale navigation information.\nThey may be acknowledged without reopening the immutable package.\n\nThe exercise records the assembly's transition history and current epoch\nrather than treating a particular queue"
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "SYN-05",
+            "occurrences": 2,
+            "sample_contexts": [
+              {
+                "location": "INCIDENT REPORT 014: QUILL DISPATCH DELAY > 2. CUSTOMER EFFECT",
+                "excerpt": "was a growing interval between packet acceptance and a\ndispatch confirmation. Operators could still open packet details and inspect\nthe accepted content. Some operators repeated submissions because they\ninterpreted the missing confirmation as e"
+              },
+              {
+                "location": "INCIDENT REPORT 014: QUILL DISPATCH DELAY > 5. TIMELINE",
+                "excerpt": "creasing while\nthe station adapter had no matching receipt.\n\n09:21 - Incident coordinator Mara Pell opened quill-014-room and asked\noperators to stop repeat submissions under new references.\n\n09:29 - The team compared worker lease records with "
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "SYN-06",
+            "occurrences": 3,
+            "sample_contexts": [
+              {
+                "location": "Portfolio notes: similar names, separate projects > Cinder Vale",
+                "excerpt": " Its first workshop is scheduled for 7 December 2026 at\nMoss Hall. The working status is enrollment open.\n\nThe approved event budget is 12,500 fictional credits. That allocation\nis for the workshop series, not certificate storage. The sponsor i"
+              },
+              {
+                "location": "Portfolio notes: similar names, separate projects > Solace Grove",
+                "excerpt": "beside Elm Studio.\n\nThe project has not recorded a budget in this register. It also has\nno recorded opening date. A site survey is not approval to begin\nconstruction, and a proposed location is not a booked event venue.\nThe next documented acti"
+              },
+              {
+                "location": "Portfolio notes: similar names, separate projects > Naming and handover practice",
+                "excerpt": "\nHandover notes should preserve the wording of planning milestones.\nA demonstration, a workshop, an opening, and a production launch\nare different commitments. The office does not convert one into\nanother merely to make a dashboard column look "
+              }
+            ],
+            "contexts_truncated": false
+          }
+        ]
+      },
+      {
+        "term": "launch",
+        "matches_by_document": [
+          {
+            "doc_id": "SYN-06",
+            "occurrences": 5,
+            "sample_contexts": [
+              {
+                "location": "Portfolio notes: similar names, separate projects > Aster Bridge",
+                "excerpt": "a pilot demonstration scheduled for 12 October 2026.\nThat is a demonstration date, not a production-launch commitment.\n\nThe approved pilot budget is 84,000 fictional credits. It covers migration\ntooling and operator training for that pilot. It do"
+              },
+              {
+                "location": "Portfolio notes: similar names, separate projects > Aster Bridges",
+                "excerpt": "t does not test registry migration or record\nsearch. The entry intentionally supplies no production-launch date and\nno renewal budget. Those omissions must not be filled using AB-17's\ndemonstration date or pilot allocation.\n\n## Cinder Vault\n\nCind"
+              },
+              {
+                "location": "Portfolio notes: similar names, separate projects > Cinder Vault",
+                "excerpt": "le fails that review.\n\nThis entry deliberately does not state a budget, a supplier, or a\nproduction-launch date. The presence of a named storage location does\nnot establish where any other project is hosted. In particular, Cinder\nVale's workshop "
+              }
+            ],
+            "contexts_truncated": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "question_id": "RAG-065",
+    "scope": "All 18 retrieval documents only",
+    "method": "Case-insensitive literal phrase search with whitespace matching, plus inspection of related source passages.",
+    "terms": [
+      {
+        "term": "Meridian",
+        "matches_by_document": [
+          {
+            "doc_id": "SYN-02-V1.2",
+            "occurrences": 3,
+            "sample_contexts": [
+              {
+                "location": "Meridian Relay product specification, version 1.2",
+                "excerpt": "tic: true\ndoc_id: SYN-02-V1.2\nversion: \"1.2\"\n---\nFICTIONAL DOCUMENT - not real-world information\n\n# Meridian Relay product specification, version 1.2\n\n## Status and applicability\n\nMeridian Relay is an invented service for accepting small measuremen"
+              },
+              {
+                "location": "Meridian Relay product specification, version 1.2 > Status and applicability",
+                "excerpt": "orld information\n\n# Meridian Relay product specification, version 1.2\n\n## Status and applicability\n\nMeridian Relay is an invented service for accepting small measurement batches\nfrom laboratory gateways. This document defines version 1.2 of its fic"
+              },
+              {
+                "location": "Meridian Relay product specification, version 1.2 > Capacity contract",
+                "excerpt": " but closing a connection does not.\n\nA request exceeding any capacity limit is rejected as a whole. Meridian\ndoes not silently keep the first measurements and discard the remainder.\nThe response describes which limit was exceeded without echoing th"
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "SYN-02-V2.0",
+            "occurrences": 3,
+            "sample_contexts": [
+              {
+                "location": "Meridian Relay product specification, version 2.0",
+                "excerpt": "tic: true\ndoc_id: SYN-02-V2.0\nversion: \"2.0\"\n---\nFICTIONAL DOCUMENT - not real-world information\n\n# Meridian Relay product specification, version 2.0\n\n## Status and applicability\n\nMeridian Relay is an invented service for accepting measurement batc"
+              },
+              {
+                "location": "Meridian Relay product specification, version 2.0 > Status and applicability",
+                "excerpt": "orld information\n\n# Meridian Relay product specification, version 2.0\n\n## Status and applicability\n\nMeridian Relay is an invented service for accepting measurement batches from\nlaboratory gateways. This document defines the version 2.0 compatibilit"
+              },
+              {
+                "location": "Meridian Relay product specification, version 2.0 > Status and applicability",
+                "excerpt": "ce. Before using this\ncontract, the integration owner checks that the workspace configuration says\n`meridian-2.0`. The service rejects attempts to select a profile through an\narbitrary request header. That rule avoids accidental changes caused by a"
+              }
+            ],
+            "contexts_truncated": false
+          }
+        ]
+      },
+      {
+        "term": "2.0",
+        "matches_by_document": [
+          {
+            "doc_id": "PUB-02",
+            "occurrences": 3,
+            "sample_contexts": [
+              {
+                "location": "Google Python Style Guide > 3 Python Style Rules > 3.2 Line length",
+                "excerpt": "ython\nYes:  # See details at\n      # http://www.example.com/us/developer/documentation/api/content/v2.0/csv_file_name_extension_full_specification.html\n```\n\n<div class='badcode'></div>\n\n```python\nNo:  # See details at\n     # http://www.example"
+              },
+              {
+                "location": "Google Python Style Guide > 3 Python Style Rules > 3.2 Line length",
+                "excerpt": "o:  # See details at\n     # http://www.example.com/us/developer/documentation/api/content/\\\n     # v2.0/csv_file_name_extension_full_specification.html\n```\n\nMake note of the indentation of the elements in the line continuation examples\nabove; "
+              },
+              {
+                "location": "Google Python Style Guide > 3 Python Style Rules > 3.8 Comments and Docstrings > 3.8.2 Modules",
+                "excerpt": "rplate. Choose the appropriate\nboilerplate for the license used by the project (for example, Apache 2.0, BSD,\nLGPL, GPL).\n\nFiles should start with a docstring describing the contents and usage of the\nmodule.\n\n<div class='goodcode'></div>\n\n```p"
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "PUB-03",
+            "occurrences": 25,
+            "sample_contexts": [
+              {
+                "location": "OpenAPI Specification > Version 3.1.0",
+                "excerpt": "ppear in all capitals, as shown here.\n\nThis document is licensed under [The Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0.html).\n\n## Introduction\n\nThe OpenAPI Specification (OAS) defines a standard, language-agnostic"
+              },
+              {
+                "location": "OpenAPI Specification > Version 3.1.0",
+                "excerpt": "ocument is licensed under [The Apache License, Version 2.0](https://www.apache.org/licenses/LICENSE-2.0.html).\n\n## Introduction\n\nThe OpenAPI Specification (OAS) defines a standard, language-agnostic interface to HTTP APIs which allows both hum"
+              },
+              {
+                "location": "OpenAPI Specification > Specification > Schema > Info Object > Info Object Example",
+                "excerpt": "ww.example.com/support\",\n    \"email\": \"support@example.com\"\n  },\n  \"license\": {\n    \"name\": \"Apache 2.0\",\n    \"url\": \"https://www.apache.org/licenses/LICENSE-2.0.html\"\n  },\n  \"version\": \"1.0.1\"\n}\n```\n\n```yaml\ntitle: Sample Pet Store App\nsummar"
+              }
+            ],
+            "contexts_truncated": true
+          },
+          {
+            "doc_id": "PUB-09",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "PDF page 29",
+                "excerpt": "rfone KA, Casipe M (2011) Specification for the Open \nChecklist Interactive Language (OCIL) Version 2.0. (National Institute of \nStandards and Technology, Gaithersburg, MD), NIST Interagency or \nInternal Report (IR) 7692. https://doi.org/10.60"
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "SYN-02-V1.2",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "Meridian Relay product specification, version 1.2 > Compatibility and change control",
+                "excerpt": "elf-contained for its compatibility profile. This document\ndoes not describe a migration to version 2.0 and makes no claim that later\nprofiles preserve these limits or endpoint names. When two specifications\ndisagree, a reader must first ident"
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "SYN-02-V2.0",
+            "occurrences": 12,
+            "sample_contexts": [
+              {
+                "location": "Document body (unheaded)",
+                "excerpt": "---\nsynthetic: true\ndoc_id: SYN-02-V2.0\nversion: \"2.0\"\n---\nFICTIONAL DOCUMENT - not real-world information\n\n# Meridian Relay product specification, version 2.0\n\n## Status and appl"
+              },
+              {
+                "location": "Document body (unheaded)",
+                "excerpt": "---\nsynthetic: true\ndoc_id: SYN-02-V2.0\nversion: \"2.0\"\n---\nFICTIONAL DOCUMENT - not real-world information\n\n# Meridian Relay product specification, version 2.0\n\n## Status and applicability\n\nMer"
+              },
+              {
+                "location": "Meridian Relay product specification, version 2.0",
+                "excerpt": "--\nFICTIONAL DOCUMENT - not real-world information\n\n# Meridian Relay product specification, version 2.0\n\n## Status and applicability\n\nMeridian Relay is an invented service for accepting measurement batches from\nlaboratory gateways. This docume"
+              }
+            ],
+            "contexts_truncated": true
+          }
+        ]
+      },
+      {
+        "term": "price",
+        "matches_by_document": []
+      },
+      {
+        "term": "pricing",
+        "matches_by_document": [
+          {
+            "doc_id": "SYN-02-V1.2",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "Meridian Relay product specification, version 1.2 > Acceptance checklist",
+                "excerpt": " and keeps the request examples used during the check.\nThis version intentionally leaves commercial pricing, regional availability,\nand service-credit terms unspecified.\n"
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "SYN-02-V2.0",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "Meridian Relay product specification, version 2.0 > Acceptance checklist",
+                "excerpt": "abled. A successful alias request without that context is an\nincomplete migration test.\n\nCommercial pricing, regional availability, migration-bridge expiry dates,\nand service-credit terms are intentionally unspecified here. A client\nmust not deriv"
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "SYN-03",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "PDF page 7",
+                "excerpt": "own request fields, however, are rejected as AT_UNKNOWN_FIELD.\nThe reference supplies no commercial pricing, uptime percentage, support telephone number, or guarantee about\nreview completion. Those missing commitments cannot be inferred from reque"
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "SYN-04",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "Helios Assembly architecture guide > Deliberate limits of this guide",
+                "excerpt": "or process\nstart times.\n\n## Deliberate limits of this guide\n\nThis guide does not\nspecify commercial\npricing, deployment\nregions, a public\nuptime commitment,\nor a disaster-recovery\nrestoration deadline.\nThe component owners\nand operating limits\nabo"
+              }
+            ],
+            "contexts_truncated": false
+          }
+        ]
+      },
+      {
+        "term": "subscription",
+        "matches_by_document": [
+          {
+            "doc_id": "PUB-03",
+            "occurrences": 3,
+            "sample_contexts": [
+              {
+                "location": "OpenAPI Specification > Specification > Schema > Callback Object > Key Expression",
+                "excerpt": ".com/medium\",\n    \"https://clientdomain.com/slow\"\n  ] \n}\n\n201 Created\nLocation: https://example.org/subscription/1\n```\n\nThe following examples show how the various expressions evaluate, assuming the callback operation has a path parameter named `eventT"
+              },
+              {
+                "location": "OpenAPI Specification > Specification > Schema > Callback Object > Key Expression",
+                "excerpt": "dy#/successUrls/2 | https://clientdomain.com/medium\n$response.header.Location | https://example.org/subscription/1\n\n\n##### Callback Object Examples\n\nThe following example uses the user provided `queryUrl` query string parameter to define the callback U"
+              },
+              {
+                "location": "OpenAPI Specification > Specification > Schema > Callback Object > Callback Object Examples",
+                "excerpt": "his is an example of how to use a callback object to describe a WebHook callback that goes with the subscription operation to enable registering for the WebHook.\n\n```yaml\nmyCallback:\n  '{$request.query.queryUrl}':\n    post:\n      requestBody:\n        d"
+              }
+            ],
+            "contexts_truncated": false
+          }
+        ]
+      },
+      {
+        "term": "monthly",
+        "matches_by_document": []
+      }
+    ]
+  },
+  {
+    "question_id": "RAG-066",
+    "scope": "All 18 retrieval documents only",
+    "method": "Case-insensitive literal phrase search with whitespace matching, plus inspection of related source passages.",
+    "terms": [
+      {
+        "term": "Nila Desai",
+        "matches_by_document": [
+          {
+            "doc_id": "SYN-05",
+            "occurrences": 2,
+            "sample_contexts": [
+              {
+                "location": "INCIDENT REPORT 014: QUILL DISPATCH DELAY > 10. CORRECTIVE ACTION OWNERSHIP",
+                "excerpt": "uarded procedure rather than suggest unrestricted database edits.\n\n10. CORRECTIVE ACTION OWNERSHIP\n\nNila Desai is the accountable owner of the permanent lease-renewal repair.\nThe target completion date is 25 September 2026. Completion requires a\nunit"
+              },
+              {
+                "location": "INCIDENT REPORT 014: QUILL DISPATCH DELAY > 10. CORRECTIVE ACTION OWNERSHIP",
+                "excerpt": "e recorded recovery executor, and Mara Pell remains the\nincident coordinator. Neither role replaces Nila Desai's ownership of the\npermanent repair. The distinction is deliberate: the person who restored\nservice during an incident need not be the pers"
+              }
+            ],
+            "contexts_truncated": false
+          }
+        ]
+      },
+      {
+        "term": "incident 014",
+        "matches_by_document": []
+      },
+      {
+        "term": "completed",
+        "matches_by_document": [
+          {
+            "doc_id": "PUB-09",
+            "occurrences": 3,
+            "sample_contexts": [
+              {
+                "location": "PDF page 3",
+                "excerpt": "gencies even before the completion of such companion publications. Thus, until each \npublication is completed, current requirements, guidelines, and procedures, where they exist, remain operative. For \nplanning and transition purposes, federal agenc"
+              },
+              {
+                "location": "PDF page 21",
+                "excerpt": "d retain older versions of software components until all \ntransitions from those versions have been completed successfully. \nExample 8: If the integrity or provenance of acquired binaries cannot be \nconfirmed, build binaries from source code after v"
+              },
+              {
+                "location": "PDF page 21",
+                "excerpt": "maintain older versions of software components until all \ntransitions from those versions have been completed successfully. \nBSIMM: SFD1.1, SFD2.1, SFD3.2, SR1.1 \nEO14028: 4e(ix) \nIDASOAR: 19 \nOWASPASVS: 1.1.6 \nSCTPC: MAINTAIN \nSP80053: SA-8(3) \nSP8"
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "PUB-10",
+            "occurrences": 3,
+            "sample_contexts": [
+              {
+                "location": "Nodes > Re-execution and idempotency",
+                "excerpt": "terrupt`], stricter [determinism](/oss/langgraph/functional-api#determinism) rules apply on resume. Completed task results are restored from the checkpointer. Changing task or interrupt order before the resume point can mismatch cached values. See ["
+              },
+              {
+                "location": "Nodes > Choose the unit of work",
+                "excerpt": "running entrypoint or parent checkpoint. | The enclosing entrypoint or node replays from the start. Completed tasks return stored results. | The step has a side effect or is expensive, and must not repeat on resume. |\n| [Subgraph](/oss/langgraph/use"
+              },
+              {
+                "location": "Nodes > Using tasks in nodes",
+                "excerpt": "oss/langgraph/functional-api#task) instead of splitting the work across nodes. With a checkpointer, completed task results are saved, so a resumed thread can skip finished work inside the node. For patterns and examples, see [Tasks](/oss/langgraph/f"
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "SYN-01",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "Vela Quality Office: defect classification policy > Registered defect codes",
+                "excerpt": "A correctly printed label uses an unexpected font weight | S4 | Console Experience |\n| DEF-0520 | A completed inspection is absent from the operator's local history view | S3 | History Services |\n| DEF-0521 | An inspection is stored twice after an i"
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "SYN-04",
+            "occurrences": 3,
+            "sample_contexts": [
+              {
+                "location": "Helios Assembly architecture guide > Runtime components > Lease Dispatcher > Contract",
+                "excerpt": "urrent journal state before requesting authority.\nDuplicate queue messages for an already leased or completed\nassembly do not create a second grant. A cancellation committed\nbefore the lease request also prevents a new grant.\n\n##### Epoch authority\n"
+              },
+              {
+                "location": "Helios Assembly architecture guide > Runtime components > Operator Console > Contract > Command boundary",
+                "excerpt": " took effect.\n\nThe console rereads state\nafter an uncertain command\nresponse. It must not\ndisplay a completed cancellation\njust because an operator\nclicked a button. Likewise,\na stale button remaining\nvisible does not prove\nthat the journal will\nacc"
+              },
+              {
+                "location": "Helios Assembly architecture guide > Worked boundary walkthroughs > Ready result reaches a delayed view",
+                "excerpt": "y. Repeating the original submission is not an appropriate remedy,\nbecause the accepted command and completed result already exist.\n\nA fresh authoritative read identifies the ready result and its digest.\nThe console can then display the correct stat"
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "SYN-05",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "INCIDENT REPORT 014: QUILL DISPATCH DELAY > 11. CLOSURE EVIDENCE AND LIMITS",
+                "excerpt": "ans the account of the incident has been checked;\nit does not turn every planned improvement into a completed change.\nFuture summaries must preserve that distinction.\n\nThis document does not state a refund amount, an external customer name,\nor the e"
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "SYN-06",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "Portfolio notes: similar names, separate projects > Cinder Vale",
+                "excerpt": "isitors sometimes\nsearch for the venue when looking for accessibility information.\n\nAcceptance is a completed workshop with an accessible handout and\na recorded opportunity for participants to request an accommodation.\nThe entry intentionally suppli"
+              }
+            ],
+            "contexts_truncated": false
+          }
+        ]
+      },
+      {
+        "term": "completion",
+        "matches_by_document": [
+          {
+            "doc_id": "PUB-05",
+            "occurrences": 2,
+            "sample_contexts": [
+              {
+                "location": "Handling Incidents > Verify",
+                "excerpt": "t they have been successful or not, and proceed with a backup plan if not._\n\n1. **Follow-up on task completion. _- Ask \"Have you finished?\"_**\n    * Ask for the status of task completion from the tasks you assigned out.\n    * If responders need more "
+              },
+              {
+                "location": "Handling Incidents > Verify",
+                "excerpt": "\n1. **Follow-up on task completion. _- Ask \"Have you finished?\"_**\n    * Ask for the status of task completion from the tasks you assigned out.\n    * If responders need more time, give them more time.\n    * If problems persist, begin again from the s"
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "PUB-09",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "PDF page 3",
+                "excerpt": "publication, including concepts and methodologies, \nmay be used by federal agencies even before the completion of such companion publications. Thus, until each \npublication is completed, current requirements, guidelines, and procedures, where they ex"
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "SYN-03",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "PDF page 7",
+                "excerpt": "plies no commercial pricing, uptime percentage, support telephone number, or guarantee about\nreview completion. Those missing commitments cannot be inferred from request allowances or successful\ndiagnostic reads. A caller asking for them needs anothe"
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "SYN-04",
+            "occurrences": 32,
+            "sample_contexts": [
+              {
+                "location": "Helios Assembly architecture guide > Purpose and system boundary",
+                "excerpt": " is narrow: every accepted assembly has a\ndurable identity and a visible outcome. Acceptance is not completion.\nCompletion is not operator approval. Keeping those boundaries separate\nallows an operator to explain why a package is still waiting withou"
+              },
+              {
+                "location": "Helios Assembly architecture guide > Purpose and system boundary",
+                "excerpt": "every accepted assembly has a\ndurable identity and a visible outcome. Acceptance is not completion.\nCompletion is not operator approval. Keeping those boundaries separate\nallows an operator to explain why a package is still waiting without\npretending"
+              },
+              {
+                "location": "Helios Assembly architecture guide > Runtime components > Lease Dispatcher > Contract > Epoch authority",
+                "excerpt": "ssembly. The\nworker must include the epoch when it requests an `assembling`\ntransition or commits a completion. The journal rejects an old\nepoch even if the old process still has a local file or a\nrecently buffered network response.\n\nEpochs are scope"
+              }
+            ],
+            "contexts_truncated": true
+          },
+          {
+            "doc_id": "SYN-05",
+            "occurrences": 6,
+            "sample_contexts": [
+              {
+                "location": "INCIDENT REPORT 014: QUILL DISPATCH DELAY > 10. CORRECTIVE ACTION OWNERSHIP",
+                "excerpt": "ON OWNERSHIP\n\nNila Desai is the accountable owner of the permanent lease-renewal repair.\nThe target completion date is 25 September 2026. Completion requires a\nunit-consistency fix, a regression check that reloads configuration while\na lease expires,"
+              },
+              {
+                "location": "INCIDENT REPORT 014: QUILL DISPATCH DELAY > 10. CORRECTIVE ACTION OWNERSHIP",
+                "excerpt": "table owner of the permanent lease-renewal repair.\nThe target completion date is 25 September 2026. Completion requires a\nunit-consistency fix, a regression check that reloads configuration while\na lease expires, and an updated guarded-recovery note."
+              },
+              {
+                "location": "INCIDENT REPORT 014: QUILL DISPATCH DELAY > 10. CORRECTIVE ACTION OWNERSHIP",
+                "excerpt": "group owns the oldest-packet-age\nnotification. These are separate actions with separate evidence of\ncompletion. This report does not specify their individual assignees or\ntarget completion dates, and readers must not copy the permanent repair's\ndate "
+              }
+            ],
+            "contexts_truncated": true
+          }
+        ]
+      },
+      {
+        "term": "25 September",
+        "matches_by_document": [
+          {
+            "doc_id": "SYN-05",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "INCIDENT REPORT 014: QUILL DISPATCH DELAY > 10. CORRECTIVE ACTION OWNERSHIP",
+                "excerpt": "Desai is the accountable owner of the permanent lease-renewal repair.\nThe target completion date is 25 September 2026. Completion requires a\nunit-consistency fix, a regression check that reloads configuration while\na lease expires, and an updated guard"
+              }
+            ],
+            "contexts_truncated": false
+          }
+        ]
+      },
+      {
+        "term": "finished",
+        "matches_by_document": [
+          {
+            "doc_id": "PUB-05",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "Handling Incidents > Verify",
+                "excerpt": "r not, and proceed with a backup plan if not._\n\n1. **Follow-up on task completion. _- Ask \"Have you finished?\"_**\n    * Ask for the status of task completion from the tasks you assigned out.\n    * If responders need more time, give them more time.\n"
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "PUB-10",
+            "occurrences": 5,
+            "sample_contexts": [
+              {
+                "location": "Nodes > Using tasks in nodes",
+                "excerpt": "k across nodes. With a checkpointer, completed task results are saved, so a resumed thread can skip finished work inside the node. For patterns and examples, see [Tasks](/oss/langgraph/functional-api#task) and [Common pitfalls](/oss/langgraph/funct"
+              },
+              {
+                "location": "`Command` > Input to `invoke` or `stream`",
+                "excerpt": "e a conversation. Any `Command` as input resumes from the latest checkpoint, not from `START`, so a finished thread can look stuck. Pass a plain dict to start a new turn:\n\n```python\n# Wrong: resumes from the latest checkpoint\ngraph.invoke(Command(u"
+              },
+              {
+                "location": "`Command` > Input to `invoke` or `stream`",
+                "excerpt": "e a conversation. Any `Command` as input resumes from the latest checkpoint, not from `START`, so a finished thread can look stuck. Pass a plain object to start a new turn:\n\n```typescript\n// Wrong: resumes from the latest checkpoint\nawait graph.inv"
+              }
+            ],
+            "contexts_truncated": true
+          },
+          {
+            "doc_id": "SYN-03",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "PDF page 6",
+                "excerpt": "ust obtain a new reservation through the appropriate creation process and\nexplicitly transfer any unfinished work according to its own procedure. This reference does not define automatic\nreservation transfer."
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "SYN-04",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "Helios Assembly architecture guide > Purpose and system boundary",
+                "excerpt": " to explain why a package is still waiting without\npretending that a successful network request has finished all work.\n\nAn assembly is identified by a workspace and an `assembly_ref`. References\nare unique only inside their workspace. A fragment is"
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "SYN-05",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "INCIDENT REPORT 014: QUILL DISPATCH DELAY > 11. CLOSURE EVIDENCE AND LIMITS",
+                "excerpt": "specific boundary was covered.\n\nThe incident report can be finalized before every follow-up task is\nfinished, provided unresolved actions remain visible in the tracking\nrecord. Finalization means the account of the incident has been checked;\nit doe"
+              }
+            ],
+            "contexts_truncated": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "question_id": "RAG-067",
+    "scope": "All 18 retrieval documents only",
+    "method": "Case-insensitive literal phrase search with whitespace matching, plus inspection of related source passages.",
+    "terms": [
+      {
+        "term": "Helios",
+        "matches_by_document": [
+          {
+            "doc_id": "SYN-04",
+            "occurrences": 3,
+            "sample_contexts": [
+              {
+                "location": "Helios Assembly architecture guide",
+                "excerpt": "ynthetic: true\ndoc_id: SYN-04\nversion: \"1.0\"\n---\nFICTIONAL DOCUMENT - not real-world information\n\n# Helios Assembly architecture guide\n\n## Purpose and system boundary\n\nHelios Assembly is an invented service that combines small laboratory\nfragment"
+              },
+              {
+                "location": "Helios Assembly architecture guide > Purpose and system boundary",
+                "excerpt": "- not real-world information\n\n# Helios Assembly architecture guide\n\n## Purpose and system boundary\n\nHelios Assembly is an invented service that combines small laboratory\nfragments into a reviewable package. The fictional Fern Workshop uses it\nto "
+              },
+              {
+                "location": "Helios Assembly architecture guide > Deliberate limits of this guide",
+                "excerpt": "ply\nthose missing terms.\n\nIt also does not\ndefine the human\ncriteria for approving\na ready package.\nHelios can preserve\naccepted identity,\nbuild material, and\nshow its result,\nwhile a reviewer\nstill decides that\nthe content should\nnot be released"
+              }
+            ],
+            "contexts_truncated": false
+          }
+        ]
+      },
+      {
+        "term": "disaster-recovery",
+        "matches_by_document": [
+          {
+            "doc_id": "SYN-04",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "Helios Assembly architecture guide > Deliberate limits of this guide",
+                "excerpt": "his guide does not\nspecify commercial\npricing, deployment\nregions, a public\nuptime commitment,\nor a disaster-recovery\nrestoration deadline.\nThe component owners\nand operating limits\nabove do not imply\nthose missing terms.\n\nIt also does not\ndefine the human\n"
+              }
+            ],
+            "contexts_truncated": false
+          }
+        ]
+      },
+      {
+        "term": "restoration",
+        "matches_by_document": [
+          {
+            "doc_id": "SYN-04",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "Helios Assembly architecture guide > Deliberate limits of this guide",
+                "excerpt": "\nspecify commercial\npricing, deployment\nregions, a public\nuptime commitment,\nor a disaster-recovery\nrestoration deadline.\nThe component owners\nand operating limits\nabove do not imply\nthose missing terms.\n\nIt also does not\ndefine the human\ncriteria for"
+              }
+            ],
+            "contexts_truncated": false
+          }
+        ]
+      },
+      {
+        "term": "recovery time",
+        "matches_by_document": [
+          {
+            "doc_id": "SYN-05",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "INCIDENT REPORT 014: QUILL DISPATCH DELAY > 4. DETECTION AND COMMUNICATION",
+                "excerpt": "d was still\npresent and that the team was restoring release of waiting work. It avoided\npromising a recovery time before the worker's behavior had been observed\nafter intervention. No financial compensation commitment was made in the\nincident channel.\n\n"
+              }
+            ],
+            "contexts_truncated": false
+          }
+        ]
+      },
+      {
+        "term": "RTO",
+        "matches_by_document": [
+          {
+            "doc_id": "PUB-09",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "PDF page 32",
+                "excerpt": "ble free of charge from: https://doi.org/10.6028/NIST.SP.800-218 \n \n[SP800161] Boyens J, Smith A, Bartol N, Winkler K, Holbrook A, Fallon M (2021) \nCybersecurity Supply Chain Risk Management Practices for Systems and \nOrganizations. (National "
+              }
+            ],
+            "contexts_truncated": false
+          }
+        ]
+      },
+      {
+        "term": "deadline",
+        "matches_by_document": [
+          {
+            "doc_id": "SYN-03",
+            "occurrences": 2,
+            "sample_contexts": [
+              {
+                "location": "PDF page 2",
+                "excerpt": "nd its original expires_at. The client should read that returned value instead of calculating a new\ndeadline from the time it received a retry response. A delayed network response can arrive after much of the hold\nhas already elapsed.\nReservation c"
+              },
+              {
+                "location": "PDF page 6",
+                "excerpt": "ss response does not restore an\nauthority window that has already expired. This is why the returned deadline must be interpreted using service state\nrather than a fresh countdown started when the response reaches the worker.\nRenewal is not a heartb"
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "SYN-04",
+            "occurrences": 6,
+            "sample_contexts": [
+              {
+                "location": "Helios Assembly architecture guide > State and authority model",
+                "excerpt": " is not enough to identify the intended record.\n\nThe service uses service-side timestamps for lease deadlines and command\nordering. Client timestamps remain descriptive input. An old fragment's\ncapture date does not extend a lease or change the ord"
+              },
+              {
+                "location": "Helios Assembly architecture guide > Runtime components > Lease Dispatcher > Handoff and observations",
+                "excerpt": "ves the Materializer the accepted envelope pointer,\nworkspace, assembly reference, lease epoch, and deadline. It does\nnot rewrite fragment order or normalize accepted content. The\nMaterializer rereads the envelope digest before assembly rather\nthan"
+              },
+              {
+                "location": "Helios Assembly architecture guide > Runtime components > Lease Dispatcher > Change discipline",
+                "excerpt": "n explicit contract review. A deployment must not mix\ntime units or allow one worker to interpret a deadline differently\nfrom the journal. New defaults do not retroactively extend a\nlease already recorded with an earlier deadline.\n\nThe group review"
+              }
+            ],
+            "contexts_truncated": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "question_id": "RAG-068",
+    "scope": "All 18 retrieval documents only",
+    "method": "Case-insensitive literal phrase search with whitespace matching, plus inspection of related source passages.",
+    "terms": [
+      {
+        "term": "Orion",
+        "matches_by_document": [
+          {
+            "doc_id": "EXIST-01",
+            "occurrences": 2,
+            "sample_contexts": [
+              {
+                "location": "Orion field notes",
+                "excerpt": "# Orion field notes\n\nNotes from the fictional Kestrel Lab field team.\n\n## Ladakh trip\n\nThe Orion rover was field tested in Ladakh in March.\nNight t"
+              },
+              {
+                "location": "Orion field notes > Ladakh trip",
+                "excerpt": "# Orion field notes\n\nNotes from the fictional Kestrel Lab field team.\n\n## Ladakh trip\n\nThe Orion rover was field tested in Ladakh in March.\nNight temperatures dropped to minus 20 degrees Celsius.\nIn the cold the battery lasted about 9 h"
+              }
+            ],
+            "contexts_truncated": false
+          }
+        ]
+      },
+      {
+        "term": "Ladakh",
+        "matches_by_document": [
+          {
+            "doc_id": "EXIST-01",
+            "occurrences": 2,
+            "sample_contexts": [
+              {
+                "location": "Orion field notes > Ladakh trip",
+                "excerpt": "# Orion field notes\n\nNotes from the fictional Kestrel Lab field team.\n\n## Ladakh trip\n\nThe Orion rover was field tested in Ladakh in March.\nNight temperatures dropped to minus 20 degrees Celsius.\nIn the cold the battery "
+              },
+              {
+                "location": "Orion field notes > Ladakh trip",
+                "excerpt": "tes from the fictional Kestrel Lab field team.\n\n## Ladakh trip\n\nThe Orion rover was field tested in Ladakh in March.\nNight temperatures dropped to minus 20 degrees Celsius.\nIn the cold the battery lasted about 9 hours instead of the usual figure."
+              }
+            ],
+            "contexts_truncated": false
+          }
+        ]
+      },
+      {
+        "term": "March",
+        "matches_by_document": [
+          {
+            "doc_id": "PUB-04",
+            "occurrences": 3,
+            "sample_contexts": [
+              {
+                "location": "7. References > 7.1. Normative References",
+                "excerpt": "o Indicate\n              Requirement Levels\", BCP 14, RFC 2119,\n              DOI 10.17487/RFC2119, March 1997,\n              <https://www.rfc-editor.org/info/rfc2119>.\n\n   [RFC8126]  Cotton, M., Leiba, B., and T. Narten, \"Guidelines for\n       "
+              },
+              {
+                "location": "7. References > 7.2. Informative References",
+                "excerpt": "M., McCarron, S., and I. Herman, \"RDFa\n              Core 1.1 - Third Edition\", W3C Recommendation, March 2015,\n              <https://www.w3.org/TR/2015/REC-rdfa-core-20150317/>.\n\n   [RFC7807]  Nottingham, M. and E. Wilde, \"Problem Details for "
+              },
+              {
+                "location": "7. References > 7.2. Informative References",
+                "excerpt": "am, M. and E. Wilde, \"Problem Details for HTTP\n              APIs\", RFC 7807, DOI 10.17487/RFC7807, March 2016,\n              <https://www.rfc-editor.org/info/rfc7807>.\n\n   [TAG]      Kindberg, T. and S. Hawke, \"The 'tag' URI Scheme\",\n          "
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "PUB-09",
+            "occurrences": 2,
+            "sample_contexts": [
+              {
+                "location": "PDF page 31",
+                "excerpt": "ode.org/wp-\ncontent/uploads/2018/03/SAFECode_Fundamental_Practices_for_Secure_\nSoftware_Development_March_2018.pdf \n[SCSIC] Software Assurance Forum for Excellence in Code (2010) Software \nIntegrity Controls: An Assurance-Based Approach to Minim"
+              },
+              {
+                "location": "PDF page 31",
+                "excerpt": "nology, Gaithersburg, MD), NIST Special Publication (SP) 800-160, \nVolume 1. Includes updates as of March 21, 2018. \nhttps://doi.org/10.6028/NIST.SP.800-160v1 "
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "EXIST-01",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "Orion field notes > Ladakh trip",
+                "excerpt": "he fictional Kestrel Lab field team.\n\n## Ladakh trip\n\nThe Orion rover was field tested in Ladakh in March.\nNight temperatures dropped to minus 20 degrees Celsius.\nIn the cold the battery lasted about 9 hours instead of the usual figure.\n\n## Less"
+              }
+            ],
+            "contexts_truncated": false
+          }
+        ]
+      },
+      {
+        "term": "year",
+        "matches_by_document": [
+          {
+            "doc_id": "SYN-06",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "Portfolio notes: similar names, separate projects > Cinder Vault",
+                "excerpt": "Archive cluster.\nThe current status is a limited internal pilot. The retention requirement\nis seven years from certificate issue.\n\nThe sponsor is the Instrument Assurance group. The pilot's acceptance\nreview checks signature preservation and re"
+              }
+            ],
+            "contexts_truncated": false
+          }
+        ]
+      },
+      {
+        "term": "2026",
+        "matches_by_document": [
+          {
+            "doc_id": "SYN-05",
+            "occurrences": 2,
+            "sample_contexts": [
+              {
+                "location": "INCIDENT REPORT 014: QUILL DISPATCH DELAY > 1. REPORT STATUS",
+                "excerpt": "nd must not be used as operational guidance for a real service.\n\nThe incident date was 18 September 2026. Times in this report use UTC throughout.\nThe affected environment was the Quill North demonstration workspace. The\nservice continued accep"
+              },
+              {
+                "location": "INCIDENT REPORT 014: QUILL DISPATCH DELAY > 10. CORRECTIVE ACTION OWNERSHIP",
+                "excerpt": "accountable owner of the permanent lease-renewal repair.\nThe target completion date is 25 September 2026. Completion requires a\nunit-consistency fix, a regression check that reloads configuration while\na lease expires, and an updated guarded-re"
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "SYN-06",
+            "occurrences": 3,
+            "sample_contexts": [
+              {
+                "location": "Portfolio notes: similar names, separate projects > Aster Bridge",
+                "excerpt": "en House. The working status\nis implementation, with a pilot demonstration scheduled for 12 October 2026.\nThat is a demonstration date, not a production-launch commitment.\n\nThe approved pilot budget is 84,000 fictional credits. It covers migrat"
+              },
+              {
+                "location": "Portfolio notes: similar names, separate projects > Aster Bridges",
+                "excerpt": " Finch Annex, and its\nstatus is design review. The pilot demonstration is scheduled for\n19 November 2026.\n\nThe approved pilot budget is 48,000 fictional credits. The sponsor is the\nLearning Devices group. This is not a second phase of Aster Bri"
+              },
+              {
+                "location": "Portfolio notes: similar names, separate projects > Cinder Vale",
+                "excerpt": "ibility workshops for visiting instrument\noperators. Its first workshop is scheduled for 7 December 2026 at\nMoss Hall. The working status is enrollment open.\n\nThe approved event budget is 12,500 fictional credits. That allocation\nis for the wor"
+              }
+            ],
+            "contexts_truncated": false
+          }
+        ]
+      },
+      {
+        "term": "2027",
+        "matches_by_document": [
+          {
+            "doc_id": "SYN-06",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "Portfolio notes: similar names, separate projects > Solace Grid",
+                "excerpt": "tatus is acceptance testing.\nIts pilot site is Larch Room, and the demonstration date is\n3 February 2027.\n\nThe approved pilot budget is 63,000 fictional credits. The primary\nacceptance check is that overlapping bookings cannot both be\nconfirmed"
+              }
+            ],
+            "contexts_truncated": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "question_id": "RAG-069",
+    "scope": "All 18 retrieval documents only",
+    "method": "Case-insensitive literal phrase search with whitespace matching, plus inspection of related source passages.",
+    "terms": [
+      {
+        "term": "Atlas",
+        "matches_by_document": [
+          {
+            "doc_id": "SYN-03",
+            "occurrences": 15,
+            "sample_contexts": [
+              {
+                "location": "PDF page 1",
+                "excerpt": "FICTIONAL DOCUMENT - not real-world information\nAtlas Mosaic API | fictional fixture | synthetic: true Page 1\nsynthetic: true\nFICTIONAL DOCUMENT - not real-world information\nAtlas Mosaic API re"
+              },
+              {
+                "location": "PDF page 1",
+                "excerpt": "al fixture | synthetic: true Page 1\nsynthetic: true\nFICTIONAL DOCUMENT - not real-world information\nAtlas Mosaic API reference\nContract overview\nAtlas Mosaic is an invented archive-preparation service. It lets a laboratory reserve an assembly sl"
+              },
+              {
+                "location": "PDF page 1",
+                "excerpt": ": true\nFICTIONAL DOCUMENT - not real-world information\nAtlas Mosaic API reference\nContract overview\nAtlas Mosaic is an invented archive-preparation service. It lets a laboratory reserve an assembly slot, seal an\nimmutable snapshot, and move a re"
+              }
+            ],
+            "contexts_truncated": true
+          }
+        ]
+      },
+      {
+        "term": "Mosaic",
+        "matches_by_document": [
+          {
+            "doc_id": "SYN-03",
+            "occurrences": 13,
+            "sample_contexts": [
+              {
+                "location": "PDF page 1",
+                "excerpt": "FICTIONAL DOCUMENT - not real-world information\nAtlas Mosaic API | fictional fixture | synthetic: true Page 1\nsynthetic: true\nFICTIONAL DOCUMENT - not real-world information\nAtlas Mosaic API reference"
+              },
+              {
+                "location": "PDF page 1",
+                "excerpt": "ture | synthetic: true Page 1\nsynthetic: true\nFICTIONAL DOCUMENT - not real-world information\nAtlas Mosaic API reference\nContract overview\nAtlas Mosaic is an invented archive-preparation service. It lets a laboratory reserve an assembly slot, sea"
+              },
+              {
+                "location": "PDF page 1",
+                "excerpt": "\nFICTIONAL DOCUMENT - not real-world information\nAtlas Mosaic API reference\nContract overview\nAtlas Mosaic is an invented archive-preparation service. It lets a laboratory reserve an assembly slot, seal an\nimmutable snapshot, and move a review cu"
+              }
+            ],
+            "contexts_truncated": true
+          }
+        ]
+      },
+      {
+        "term": "uptime",
+        "matches_by_document": [
+          {
+            "doc_id": "SYN-03",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "PDF page 7",
+                "excerpt": "st fields, however, are rejected as AT_UNKNOWN_FIELD.\nThe reference supplies no commercial pricing, uptime percentage, support telephone number, or guarantee about\nreview completion. Those missing commitments cannot be inferred from request allow"
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "SYN-04",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "Helios Assembly architecture guide > Deliberate limits of this guide",
+                "excerpt": " limits of this guide\n\nThis guide does not\nspecify commercial\npricing, deployment\nregions, a public\nuptime commitment,\nor a disaster-recovery\nrestoration deadline.\nThe component owners\nand operating limits\nabove do not imply\nthose missing terms.\n"
+              }
+            ],
+            "contexts_truncated": false
+          }
+        ]
+      },
+      {
+        "term": "availability",
+        "matches_by_document": [
+          {
+            "doc_id": "PUB-09",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "PDF page 18",
+                "excerpt": "e of the code. For example, open-\nsource code intended for public access may need its integrity and availability \nprotected; other code may also need its confidentiality protected. \nExample 2: Use version control features of the repository to track all"
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "SYN-01",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "Vela Quality Office: defect classification policy > Triage and escalation",
+                "excerpt": "duty coordinator checks the assignment risk first, the ability to finish\ninspection second, and the availability of a documented workaround third.\nAn impressive-looking screen defect does not outrank a less visible wrong\nassignment. The coordinator rec"
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "SYN-02-V1.2",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "Meridian Relay product specification, version 1.2 > Acceptance checklist",
+                "excerpt": "uest examples used during the check.\nThis version intentionally leaves commercial pricing, regional availability,\nand service-credit terms unspecified.\n"
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "SYN-02-V2.0",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "Meridian Relay product specification, version 2.0 > Acceptance checklist",
+                "excerpt": "l alias request without that context is an\nincomplete migration test.\n\nCommercial pricing, regional availability, migration-bridge expiry dates,\nand service-credit terms are intentionally unspecified here. A client\nmust not derive those terms from the "
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "SYN-04",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "Helios Assembly architecture guide > Runtime components > Lease Dispatcher > Handoff and observations",
+                "excerpt": "on, or a state no longer eligible for leasing.\nThese reasons are retained separately from journal unavailability,\nbecause one is a valid authority decision and the other is an\ninability to obtain a decision.\n\nFairness is evaluated inside a workspace be"
+              }
+            ],
+            "contexts_truncated": false
+          }
+        ]
+      },
+      {
+        "term": "percentage",
+        "matches_by_document": [
+          {
+            "doc_id": "SYN-03",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "PDF page 7",
+                "excerpt": "ds, however, are rejected as AT_UNKNOWN_FIELD.\nThe reference supplies no commercial pricing, uptime percentage, support telephone number, or guarantee about\nreview completion. Those missing commitments cannot be inferred from request allowances or su"
+              }
+            ],
+            "contexts_truncated": false
+          }
+        ]
+      },
+      {
+        "term": "SLA",
+        "matches_by_document": [
+          {
+            "doc_id": "PUB-01",
+            "occurrences": 5,
+            "sample_contexts": [
+              {
+                "location": "Code Lay-out > Maximum Line Length",
+                "excerpt": "ple lines by wrapping expressions in\nparentheses. These should be used in preference to using a backslash\nfor line continuation.\n\nBackslashes may still be appropriate at times.  For example, long,\nmultiple ``with``-statements could not use imp"
+              },
+              {
+                "location": "Code Lay-out > Maximum Line Length",
+                "excerpt": "in\nparentheses. These should be used in preference to using a backslash\nfor line continuation.\n\nBackslashes may still be appropriate at times.  For example, long,\nmultiple ``with``-statements could not use implicit continuation\nbefore Python 3"
+              },
+              {
+                "location": "Code Lay-out > Maximum Line Length",
+                "excerpt": ", long,\nmultiple ``with``-statements could not use implicit continuation\nbefore Python 3.10, so backslashes were acceptable for that case:\n\n.. code-block::\n   :class: maybe\n\n   with open('/path/to/some/file/you/want/to/read') as file_1, \\\n    "
+              }
+            ],
+            "contexts_truncated": true
+          },
+          {
+            "doc_id": "PUB-02",
+            "occurrences": 5,
+            "sample_contexts": [
+              {
+                "location": "Google Python Style Guide > 3 Python Style Rules > 3.2 Line length",
+                "excerpt": " pathnames.\n-   Pylint disable comments. (e.g.: `# pylint: disable=invalid-name`)\n\nDo not use a backslash for\n[explicit line continuation](https://docs.python.org/3/reference/lexical_analysis.html#explicit-line-joining).\n\nInstead, make use of "
+              },
+              {
+                "location": "Google Python Style Guide > 3 Python Style Rules > 3.2 Line length",
+                "excerpt": "an add an extra pair of parentheses around an expression.\n\nNote that this rule doesn't prohibit backslash-escaped newlines within strings\n(see [below](#strings)).\n\n<div class='goodcode'></div>\n\n```python\nYes: foo_bar(self, width, height, color"
+              },
+              {
+                "location": "Google Python Style Guide > 3 Python Style Rules > 3.10 Strings",
+                "excerpt": "and stick with it. It is okay to use the other quote character on a\nstring to avoid the need to backslash-escape quote characters within the string.\n\n<div class='goodcode'></div>\n\n```python\nYes:\n  Python('Why are you hiding your eyes?')\n  Goll"
+              }
+            ],
+            "contexts_truncated": true
+          },
+          {
+            "doc_id": "PUB-03",
+            "occurrences": 5,
+            "sample_contexts": [
+              {
+                "location": "OpenAPI Specification > Definitions > Path Templating",
+                "excerpt": "c syntax\" characters described by [RFC3986](https://tools.ietf.org/html/rfc3986#section-3): forward slashes (`/`), question marks (`?`), or hashes (`#`).\n\n##### <a name=\"mediaTypes\"></a>Media Types\nMedia type definitions are spread across seve"
+              },
+              {
+                "location": "OpenAPI Specification > Specification > Schema > Paths Object > Patterned Fields",
+                "excerpt": "thItemObject) | A relative path to an individual endpoint. The field name MUST begin with a forward slash (`/`). The path is **appended** (no relative URL resolution) to the expanded URL from the [`Server Object`](#serverObject)'s `url` field "
+              },
+              {
+                "location": "OpenAPI Specification > Specification > Schema > Link Object > OperationRef Examples",
+                "excerpt": "sername: $response.body#/username\n```\n\nNote that in the use of `operationRef`, the _escaped forward-slash_ is necessary when \nusing JSON references.\n\n\n##### <a name=\"runtimeExpression\"></a>Runtime Expressions\n\nRuntime expressions allow definin"
+              }
+            ],
+            "contexts_truncated": true
+          },
+          {
+            "doc_id": "PUB-04",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "7. References > 7.2. Informative References",
+                "excerpt": " by\n   encapsulating one of the existing serializations (JSON or XML) into\n   that format or by translating the model of a problem detail (as\n   specified in Section 3) into the format's conventions.\n\n   For example, in HTML, a problem could b"
+              }
+            ],
+            "contexts_truncated": false
+          },
+          {
+            "doc_id": "PUB-05",
+            "occurrences": 4,
+            "sample_contexts": [
+              {
+                "location": "Purpose",
+                "excerpt": "er are final.\n\nYour job as an Incident Commander is to listen to the call and to watch the incident Slack room in order to provide clear coordination, recruiting others to gather context/details. **You should not be performing any actions or r"
+              },
+              {
+                "location": "Graduation",
+                "excerpt": " Simple, an IC puts themselves on the schedules.\n\nAlso, don't forget to announce yourself in the IC Slack channel, and get yourself added to our IC mailing list.\n\n## Handling Incidents\nEvery incident is different (we're hopefully not repeating"
+              },
+              {
+                "location": "Incident Call Procedures and Lingo > Transfer of Command",
+                "excerpt": "y handing over. Handovers are encouraged. In order to handover, out of band from the main call (via Slack for example), notify the other IC that you wish to transfer command. Update them with anything you feel appropriate. Then announce on the"
+              }
+            ],
+            "contexts_truncated": true
+          },
+          {
+            "doc_id": "PUB-06",
+            "occurrences": 4,
+            "sample_contexts": [
+              {
+                "location": "Document body (unheaded) > HTML severity table > SEV-1",
+                "excerpt": "of customers.</li>\n          <li>Functionality has been severely impaired for a long time, breaking SLA.</li>\n          <li>Customer-data-exposing security vulnerability has come to our attention.</li>\n        </ul>\n      </td>\n      <td>\n    "
+              },
+              {
+                "location": "Document body (unheaded) > HTML severity table > SEV-1",
+                "excerpt": ">\n        <p class=\"response\">Major incident response.</p>\n        <ul>\n          <li>Page an IC in Slack <code>!ic page</code>.</li>\n          <li>See <a href=\"/during/during_an_incident\">During an Incident</a>.</li>\n          <li>Notify inte"
+              },
+              {
+                "location": "Document body (unheaded) > HTML severity table > SEV-2",
+                "excerpt": ">\n        <p class=\"response\">Major incident response.</p>\n        <ul>\n          <li>Page an IC in Slack <code>!ic page</code>.</li>\n          <li>See <a href=\"/during/during_an_incident\">During an Incident</a>.</li>\n        </ul>\n    </tr>\n "
+              }
+            ],
+            "contexts_truncated": true
+          },
+          {
+            "doc_id": "SYN-03",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "PDF page 6",
+                "excerpt": "clock timestamps. Workers compare them for equality where the contract\nrequires it; they do not translate an epoch into a duration or use another lease's epoch to authorize their work.\nThe worker should stop preparing content after it loses au"
+              }
+            ],
+            "contexts_truncated": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "question_id": "RAG-070",
+    "scope": "All 18 retrieval documents only",
+    "method": "Case-insensitive literal phrase search with whitespace matching, plus inspection of related source passages.",
+    "terms": [
+      {
+        "term": "LanggraphGraphApiOverviewCompilePy",
+        "matches_by_document": [
+          {
+            "doc_id": "PUB-10",
+            "occurrences": 2,
+            "sample_contexts": [
+              {
+                "location": "Document body (unheaded)",
+                "excerpt": " and edges.\nkeywords: [\"StateGraph\", \"state\", \"nodes\", \"edges\", \"reducer\", \"graph API\"]\n---\n\nimport LanggraphGraphApiOverviewCompilePy from '/snippets/code-samples/langgraph-graph-api-overview-compile-py.mdx';\nimport LanggraphGraphApiOverviewCompileJs from '/snippets/code-s"
+              },
+              {
+                "location": "Graphs > Compiling your graph",
+                "excerpt": "pile the graph before you invoke or stream it. This is the smallest end-to-end example:\n\n:::python\n<LanggraphGraphApiOverviewCompilePy />\n:::\n\n:::js\n<LanggraphGraphApiOverviewCompileJs />\n:::\n\n## State\n\nState is the shared data that nodes read and update. LangGraph stores t"
+              }
+            ],
+            "contexts_truncated": false
+          }
+        ]
+      },
+      {
+        "term": "langgraph-graph-api-overview-compile-py.mdx",
+        "matches_by_document": [
+          {
+            "doc_id": "PUB-10",
+            "occurrences": 1,
+            "sample_contexts": [
+              {
+                "location": "Document body (unheaded)",
+                "excerpt": "\"reducer\", \"graph API\"]\n---\n\nimport LanggraphGraphApiOverviewCompilePy from '/snippets/code-samples/langgraph-graph-api-overview-compile-py.mdx';\nimport LanggraphGraphApiOverviewCompileJs from '/snippets/code-samples/langgraph-graph-api-overview-compile-js.mdx';\nimport LanggraphGrap"
+              }
+            ],
+            "contexts_truncated": false
+          }
+        ]
+      },
+      {
+        "term": "StateGraph",
+        "matches_by_document": [
+          {
+            "doc_id": "PUB-10",
+            "occurrences": 3,
+            "sample_contexts": [
+              {
+                "location": "Document body (unheaded)",
+                "excerpt": "Learn how LangGraph models agent workflows as graphs of shared state, nodes, and edges.\nkeywords: [\"StateGraph\", \"state\", \"nodes\", \"edges\", \"reducer\", \"graph API\"]\n---\n\nimport LanggraphGraphApiOverviewCompilePy from '/snippets/code-samples/langgraph-"
+              },
+              {
+                "location": "Graphs > StateGraph",
+                "excerpt": "become inactive.\n- The run ends when every node is inactive and no messages remain in transit.\n\n### StateGraph\n\n@[`StateGraph`] is the main graph builder. Parameterize it with your state schema.\n\n### Compiling your graph\n\nBuild a graph by defining [s"
+              },
+              {
+                "location": "Graphs > StateGraph",
+                "excerpt": ".\n- The run ends when every node is inactive and no messages remain in transit.\n\n### StateGraph\n\n@[`StateGraph`] is the main graph builder. Parameterize it with your state schema.\n\n### Compiling your graph\n\nBuild a graph by defining [state](#state), "
+              }
+            ],
+            "contexts_truncated": false
+          }
+        ]
+      },
+      {
+        "term": ".compile(",
+        "matches_by_document": []
+      },
+      {
+        "term": "builder.compile",
+        "matches_by_document": []
+      },
+      {
+        "term": "graph.compile",
+        "matches_by_document": []
+      }
+    ]
+  }
+]

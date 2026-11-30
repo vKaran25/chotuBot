@@ -58,6 +58,7 @@ def test_model_outside_allowlist_rejected(settings):
 def test_mocked_provider_request_uses_configured_settings(settings, monkeypatch):
     """Drive the real ChatNVIDIA class with its transport mocked out."""
     from langchain_nvidia_ai_endpoints import ChatNVIDIA
+    import requests
 
     seen = {}
 
@@ -67,6 +68,15 @@ def test_mocked_provider_request_uses_configured_settings(settings, monkeypatch)
         return ChatResult(generations=[ChatGeneration(message=msg)])
 
     monkeypatch.setattr(ChatNVIDIA, "_generate", fake_generate)
+    # Unknown-to-SDK catalog entries trigger discovery during construction, before _generate.
+    def fake_discovery(self, url, **kwargs):
+        assert url == "https://integrate.api.nvidia.com/v1/models"
+        response = requests.Response()
+        response.status_code = 200
+        response._content = json.dumps({"data": [{"id": m.id} for m in allowed_models(settings)]}).encode()
+        return response
+
+    monkeypatch.setattr(requests.Session, "get", fake_discovery)
     c = TestClient(create_app(settings, callbacks=[]), base_url="http://localhost")  # default factory => real ChatNVIDIA
     other = next(m.id for m in allowed_models(settings) if m.id != MODEL)
     assert c.put("/api/settings", json={"model": other}).status_code == 200
