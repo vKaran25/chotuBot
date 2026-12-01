@@ -1,5 +1,5 @@
 {
-  "_note": "Catalog scanned and tested through chotuBot with the owner's resume PDF on 2026-11-20. Only models returning cited resume answers and passing a focused factual question are retained. Categories describe intended use, not benchmark rankings or reasoning-mode settings. NVIDIA controls free-trial rate limits and account availability; 40 RPM is not guaranteed. Results: tests/MODEL_CHECK.md",
+  "_note": "Catalog scanned and tested through chotuBot on 2026-11-20. Only models returning cited answers and passing a focused factual question are retained. Categories describe intended use, not benchmark rankings or reasoning-mode settings. NVIDIA controls free-trial rate limits and account availability; 40 RPM is not guaranteed. Results: tests/MODEL_CHECK.md",
   "models": [
     {
       "id": "nvidia/nemotron-3.5-lightning-30b-a3b",
