@@ -9,6 +9,7 @@ from langchain_core.messages import AIMessage, AnyMessage, SystemMessage, ToolMe
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 
+from app.observability.diagnostics import current_chat
 from app.tools.registry import SampleToolRegistry
 
 SYSTEM_PROMPT = (
@@ -73,9 +74,12 @@ def build_graph(
     """`ai_log` / `activity_log` collect AI messages and tool activity even from a run that later fails,
     so usage and tool-call counts are always recorded."""
     llm = model.bind_tools(registry.langchain_tools())
+    stats = current_chat.get()
 
     def llm_call(state: AgentState, config) -> dict[str, Any]:
         try:
+            if stats and stats.source == "provider":
+                stats.provider_calls += 1
             resp = llm.invoke([SystemMessage(SYSTEM_PROMPT), *state["messages"]], config)
         except ChatError:
             raise

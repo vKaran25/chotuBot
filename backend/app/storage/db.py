@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS messages (
     content TEXT NOT NULL,
     tool_activity TEXT NOT NULL DEFAULT '[]',
     request_id TEXT,
+    local_only INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_messages_session ON messages(session_id, id);
@@ -64,6 +65,8 @@ class Storage:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self._conn() as c:
             c.executescript(SCHEMA)
+            if "local_only" not in {r["name"] for r in c.execute("PRAGMA table_info(messages)")}:
+                c.execute("ALTER TABLE messages ADD COLUMN local_only INTEGER NOT NULL DEFAULT 0")
             self._drop_legacy_cost_columns(c)
 
     @staticmethod
@@ -150,7 +153,7 @@ class Storage:
     def recent_messages(self, sid: str, limit: int) -> list[dict[str, str]]:
         with self._conn() as c:
             rows = c.execute(
-                "SELECT role, content FROM (SELECT id, role, content FROM messages WHERE session_id=? "
+                "SELECT role, content FROM (SELECT id, role, content FROM messages WHERE session_id=? AND local_only=0 "
                 "ORDER BY id DESC LIMIT ?) ORDER BY id",
                 (sid, limit),
             ).fetchall()
@@ -163,6 +166,7 @@ class Storage:
         assistant_text: str,
         tool_activity: list[dict[str, Any]],
         request_id: str,
+        *, local_only: bool = False,
     ) -> str:
         """Persist a user+assistant exchange atomically; creates the session when sid is None."""
         with self._conn() as c:
@@ -178,14 +182,14 @@ class Storage:
                 if row["title"] == "New conversation":
                     c.execute("UPDATE sessions SET title=? WHERE id=?", (_title_from(user_text), sid))
             c.execute(
-                "INSERT INTO messages (session_id, role, content, tool_activity, request_id, created_at) "
-                "VALUES (?,?,?,?,?,?)",
-                (sid, "user", user_text, "[]", request_id, ts),
+                "INSERT INTO messages (session_id, role, content, tool_activity, request_id, created_at, local_only) "
+                "VALUES (?,?,?,?,?,?,?)",
+                (sid, "user", user_text, "[]", request_id, ts, local_only),
             )
             c.execute(
-                "INSERT INTO messages (session_id, role, content, tool_activity, request_id, created_at) "
-                "VALUES (?,?,?,?,?,?)",
-                (sid, "assistant", assistant_text, json.dumps(tool_activity), request_id, ts),
+                "INSERT INTO messages (session_id, role, content, tool_activity, request_id, created_at, local_only) "
+                "VALUES (?,?,?,?,?,?,?)",
+                (sid, "assistant", assistant_text, json.dumps(tool_activity), request_id, ts, local_only),
             )
             c.execute("UPDATE sessions SET updated_at=? WHERE id=?", (ts, sid))
         return sid

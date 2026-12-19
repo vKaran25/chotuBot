@@ -11,8 +11,9 @@ from langchain_core.messages import AIMessage, HumanMessage
 from app.agent.graph import AgentLoopLimit, ChatError, build_graph, reply_text
 from app.config import Settings
 from app.models.provider import MissingApiKey, ModelNotAllowed, build_chat_model
+from app.observability.diagnostics import ChatRequestStats, current_chat
 from app.observability.usage import summarize
-from app.storage import Storage, new_id, now_iso
+from app.storage import Storage, now_iso
 from app.tools.registry import SampleToolRegistry
 
 log = logging.getLogger(__name__)
@@ -50,9 +51,9 @@ class ChatService:
         With `context=None` this is exactly the Phase 1 behavior."""
         if session_id is not None and not self.storage.session_exists(session_id):
             raise ChatError(404, "session_not_found", "No such conversation.")
-        request_id = new_id()
+        stats = current_chat.get() or ChatRequestStats()
+        request_id, started = stats.request_id, stats.started
         model_id = self.effective_model()
-        started = time.perf_counter()
         ai_log: list[AIMessage] = []
         activity: list[dict[str, Any]] = []
         status, error_code = "ok", None
@@ -61,16 +62,14 @@ class ChatService:
         usage: dict[str, Any] | None = None
         try:
             try:
-                model = context.model(self.settings, model_id) if context is not None else None
-                if model is None:
-                    model = self.model_factory(self.settings, model_id)
+                model = self._model(context, model_id, stats)
                 history = self.storage.recent_messages(sid, self.settings.history_message_limit) if sid else []
                 graph = build_graph(model, self.registry, self.settings.max_tool_rounds, ai_log, activity)
                 msgs = [HumanMessage(m["content"]) if m["role"] == "user" else AIMessage(m["content"]) for m in history]
                 msgs.append(HumanMessage(context.model_input(message) if context is not None else message))
                 final = graph.invoke(
                     {"messages": msgs, "rounds": 0},
-                    config={"callbacks": self.callbacks, "recursion_limit": 25},
+                    config={"callbacks": [] if stats.source == "local_reply" else self.callbacks, "recursion_limit": 25},
                 )
                 last = final["messages"][-1]
                 if getattr(last, "tool_calls", None):
@@ -78,7 +77,8 @@ class ChatService:
                 text = reply_text(last)[:MAX_REPLY_CHARS]
                 if context is not None:
                     text = context.finalize(text)
-                sid = self.storage.save_exchange(sid, message, text, activity, request_id)
+                sid = self.storage.save_exchange(sid, message, text, activity, request_id,
+                                                 local_only=getattr(context, "local_only", False))
                 result = {"text": text}
             except MissingApiKey as e:
                 raise ChatError(503, "missing_api_key", f"No API key is configured on the backend. Set {self.settings.key_env_var} in .env and restart.") from e
@@ -111,15 +111,13 @@ class ChatService:
         """
         if session_id is not None and not self.storage.session_exists(session_id):
             raise ChatError(404, "session_not_found", "No such conversation.")
-        request_id = new_id()
+        stats = current_chat.get() or ChatRequestStats()
+        request_id, started = stats.request_id, stats.started
         model_id = self.effective_model()
-        started = time.perf_counter()
         ai_log: list[AIMessage] = []
         activity: list[dict[str, Any]] = []
         try:
-            model = context.model(self.settings, model_id) if context is not None else None
-            if model is None:
-                model = self.model_factory(self.settings, model_id)
+            model = self._model(context, model_id, stats)
         except (MissingApiKey, ModelNotAllowed) as e:
             err = (ChatError(503, "missing_api_key", f"No API key is configured on the backend. Set {self.settings.key_env_var} in .env and restart.")
                    if isinstance(e, MissingApiKey)
@@ -130,10 +128,20 @@ class ChatService:
         graph = build_graph(model, self.registry, self.settings.max_tool_rounds, ai_log, activity)
         msgs = [HumanMessage(m["content"]) if m["role"] == "user" else AIMessage(m["content"]) for m in history]
         msgs.append(HumanMessage(context.model_input(message) if context is not None else message))
-        run = (graph, msgs, message, session_id, context, request_id, model_id, started, ai_log, activity)
+        run = (graph, msgs, message, session_id, context, request_id, model_id, started, ai_log, activity,
+               [] if stats.source == "local_reply" else self.callbacks)
         return self._stream_events(*run)
 
-    def _stream_events(self, graph, msgs, message, session_id, context, request_id, model_id, started, ai_log, activity):
+    def _model(self, context, model_id, stats):
+        model = context.model(self.settings, model_id) if context is not None else None
+        if model is None:
+            model = self.model_factory(self.settings, model_id)
+        stats.source = getattr(model, "response_source", None) or (
+            "demo" if self.settings.provider == "demo" else "provider")
+        return model
+
+    def _stream_events(self, graph, msgs, message, session_id, context, request_id, model_id, started, ai_log, activity,
+                       callbacks):
         def fail(status: str, code: str) -> None:
             self._record_usage(request_id, session_id, model_id, ai_log, activity, started, status, code)
 
@@ -142,7 +150,7 @@ class ChatService:
             streamed = False
             for mode, chunk in graph.stream(
                 {"messages": msgs, "rounds": 0},
-                config={"callbacks": self.callbacks, "recursion_limit": 25},
+                config={"callbacks": callbacks, "recursion_limit": 25},
                 stream_mode=["messages", "values"],
             ):
                 if mode == "values":
@@ -158,6 +166,8 @@ class ChatService:
                     continue
                 piece = _content_text(msg.content)
                 if piece:
+                    if (stats := current_chat.get()) and stats.first_delta_ms is None:
+                        stats.first_delta_ms = stats.elapsed_ms()
                     streamed = True
                     yield {"type": "delta", "text": piece}
             last = final_state["messages"][-1]
@@ -166,7 +176,8 @@ class ChatService:
             text = reply_text(last)[:MAX_REPLY_CHARS]
             if context is not None:
                 text = context.finalize(text)
-            sid = self.storage.save_exchange(session_id, message, text, activity, request_id)
+            sid = self.storage.save_exchange(session_id, message, text, activity, request_id,
+                                             local_only=getattr(context, "local_only", False))
         except ChatError as e:
             fail(_status_for(e.code), e.code)
             yield {"type": "error", "error": {"code": e.code, "message": e.message}}
@@ -190,6 +201,9 @@ class ChatService:
 
     def _record_usage(self, request_id, sid, model_id, ai_log, activity, started, status, error_code) -> dict[str, Any]:
         s = summarize(ai_log)
+        if stats := current_chat.get():
+            stats.tokens = s.total_tokens
+            stats.error_code = error_code
         rec = {
             "request_id": request_id,
             "session_id": sid,

@@ -6,6 +6,8 @@ Phase 1 conversation delete also removes them.
 from __future__ import annotations
 
 import json
+import hashlib
+import re
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
@@ -17,6 +19,10 @@ from app.rag.config import INDEX_VERSION
 from app.storage.db import new_id, now_iso
 
 DEFAULT_WORKSPACE = "default"
+LEXICAL_TABLE = """
+CREATE VIRTUAL TABLE IF NOT EXISTS rag_lexical USING fts5(
+    text, context, content='rag_chunks', content_rowid='rowid', tokenize="unicode61 tokenchars '_'")
+"""
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS rag_workspaces (
@@ -92,11 +98,36 @@ def _ts() -> str:
 
 
 class DocumentStore:
-    def __init__(self, path: Path | str):
+    def __init__(self, path: Path | str, index_version: str = INDEX_VERSION):
         self.path = Path(path)
+        self.index_version = index_version
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self._conn() as c:
             c.executescript(SCHEMA)
+            if "context" not in {r["name"] for r in c.execute("PRAGMA table_info(rag_chunks)")}:
+                c.execute("ALTER TABLE rag_chunks ADD COLUMN context TEXT NOT NULL DEFAULT ''")
+            if "excerpt" not in {r["name"] for r in c.execute("PRAGMA table_info(rag_citations)")}:
+                c.execute("ALTER TABLE rag_citations ADD COLUMN excerpt TEXT")
+            exists = c.execute("SELECT 1 FROM sqlite_master WHERE name='rag_lexical'").fetchone()
+            c.execute(LEXICAL_TABLE)
+            c.executescript("""
+                CREATE TRIGGER IF NOT EXISTS rag_chunks_ai AFTER INSERT ON rag_chunks BEGIN
+                    INSERT INTO rag_lexical(rowid,text,context) VALUES(new.rowid,new.text,new.context);
+                END;
+                CREATE TRIGGER IF NOT EXISTS rag_chunks_ad AFTER DELETE ON rag_chunks BEGIN
+                    INSERT INTO rag_lexical(rag_lexical,rowid,text,context)
+                        VALUES('delete',old.rowid,old.text,old.context);
+                END;
+                CREATE TRIGGER IF NOT EXISTS rag_chunks_au AFTER UPDATE ON rag_chunks BEGIN
+                    INSERT INTO rag_lexical(rag_lexical,rowid,text,context)
+                        VALUES('delete',old.rowid,old.text,old.context);
+                    INSERT INTO rag_lexical(rowid,text,context) VALUES(new.rowid,new.text,new.context);
+                END;
+            """)
+            if not exists:
+                c.execute("INSERT INTO rag_lexical(rag_lexical) VALUES('rebuild')")
+            if sqlite3.sqlite_version_info >= (3, 42, 0):
+                c.execute("INSERT INTO rag_lexical(rag_lexical,rank) VALUES('secure-delete',1)")
             c.execute(
                 "INSERT OR IGNORE INTO rag_workspaces (id, name, name_key, created_at) VALUES (?,?,?,?)",
                 (DEFAULT_WORKSPACE, "Default", "default", _ts()),
@@ -169,18 +200,17 @@ class DocumentStore:
     def public(doc: dict[str, Any]) -> dict[str, Any]:
         return {k: doc[k] for k in PUBLIC_DOC_FIELDS}
 
-    @staticmethod
-    def _chunk_rows(chunks: list[dict[str, Any]], embedder: str) -> list[tuple]:
+    def _chunk_rows(self, chunks: list[dict[str, Any]], embedder: str) -> list[tuple]:
         return [
             (c["id"], c["document_id"], c["workspace_id"], c["ordinal"], c["text"], json.dumps(c["location"]),
-             c["start_offset"], c["end_offset"], INDEX_VERSION, embedder,
-             np.asarray(c["vector"], dtype=np.float32).tobytes())
+             c["start_offset"], c["end_offset"], self.index_version, embedder,
+             np.asarray(c["vector"], dtype=np.float32).tobytes(), c.get("context", ""))
             for c in chunks
         ]
 
     _CHUNK_INSERT = (
         "INSERT INTO rag_chunks (id, document_id, workspace_id, ordinal, text, location, start_offset, "
-        "end_offset, index_version, embedder, vector) VALUES (?,?,?,?,?,?,?,?,?,?,?)"
+        "end_offset, index_version, embedder, vector, context) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)"
     )
 
     def insert_document(self, doc: dict[str, Any], chunks: list[dict[str, Any]]) -> dict[str, Any]:
@@ -198,7 +228,7 @@ class DocumentStore:
                     "chunk_count, page_count, index_version, embedder, created_at, updated_at) "
                     "VALUES (?,?,?,?,?,?,'indexed',?,?,?,?,?,?)",
                     (doc["id"], doc["workspace_id"], doc["filename"], doc["file_type"], doc["size_bytes"],
-                     doc["sha256"], len(chunks), doc.get("page_count"), INDEX_VERSION, doc["embedder"], ts, ts),
+                      doc["sha256"], len(chunks), doc.get("page_count"), self.index_version, doc["embedder"], ts, ts),
                 )
                 c.executemany(self._CHUNK_INSERT, self._chunk_rows(chunks, doc["embedder"]))
         except sqlite3.IntegrityError:
@@ -231,13 +261,36 @@ class DocumentStore:
     def replace_chunks(self, doc_id: str, chunks: list[dict[str, Any]], *, page_count: int | None, embedder: str) -> None:
         with self._conn() as c:
             c.execute("BEGIN IMMEDIATE")
+            self._snapshot_citations(c, doc_id)
             c.execute("DELETE FROM rag_chunks WHERE document_id=?", (doc_id,))
             c.executemany(self._CHUNK_INSERT, self._chunk_rows(chunks, embedder))
             c.execute(
                 "UPDATE rag_documents SET chunk_count=?, page_count=?, index_version=?, embedder=?, updated_at=? "
                 "WHERE id=?",
-                (len(chunks), page_count, INDEX_VERSION, embedder, _ts(), doc_id),
+                (len(chunks), page_count, self.index_version, embedder, _ts(), doc_id),
             )
+
+    @staticmethod
+    def _snapshot_citations(c, doc_id):
+        c.execute(
+            "UPDATE rag_citations SET excerpt=COALESCE(excerpt,"
+            "(SELECT text FROM rag_chunks WHERE id=rag_citations.chunk_id "
+            "AND workspace_id=rag_citations.workspace_id)) WHERE document_id=?", (doc_id,))
+
+    def replace_workspace(self, ws: str, documents: list[tuple[dict, list[dict]]], embedder: str) -> None:
+        """Commit a fully prepared generation together; extraction/embedding failures leave the old one intact."""
+        with self._conn() as c:
+            c.execute("BEGIN IMMEDIATE")
+            current = {r["id"] for r in c.execute("SELECT id FROM rag_documents WHERE workspace_id=?", (ws,))}
+            if current != {d["id"] for d, _ in documents}:
+                raise ValueError("workspace changed during rebuild")
+            for doc, chunks in documents:
+                self._snapshot_citations(c, doc["id"])
+                c.execute("DELETE FROM rag_chunks WHERE document_id=?", (doc["id"],))
+                c.executemany(self._CHUNK_INSERT, self._chunk_rows(chunks, embedder))
+                c.execute("UPDATE rag_documents SET chunk_count=?,page_count=?,index_version=?,embedder=?,updated_at=? "
+                          "WHERE id=? AND workspace_id=?",
+                          (len(chunks), doc.get("page_count"), self.index_version, embedder, _ts(), doc["id"], ws))
 
     def delete_document(self, doc_id: str) -> bool:
         """Removes the document row and all its chunks/vectors; clears what old citations pointed at."""
@@ -246,7 +299,7 @@ class DocumentStore:
             if c.execute("SELECT 1 FROM rag_documents WHERE id=?", (doc_id,)).fetchone() is None:
                 return False
             c.execute(
-                "UPDATE rag_citations SET chunk_id=NULL, document_id=NULL, filename=NULL, location=NULL "
+                "UPDATE rag_citations SET chunk_id=NULL, document_id=NULL, filename=NULL, location=NULL, excerpt=NULL "
                 "WHERE document_id=?",
                 (doc_id,),
             )
@@ -260,22 +313,25 @@ class DocumentStore:
             rows = c.execute(
                 "SELECT id, vector FROM rag_chunks WHERE workspace_id=? AND embedder=? AND index_version=? "
                 "ORDER BY document_id, ordinal",
-                (ws, embedder, INDEX_VERSION),
+                (ws, embedder, self.index_version),
             ).fetchall()
         if not rows:
             return [], np.zeros((0, dim), dtype=np.float32)
-        return [r["id"] for r in rows], np.stack([np.frombuffer(r["vector"], dtype=np.float32) for r in rows])
+        vectors = [np.frombuffer(r["vector"], dtype=np.float32) for r in rows]
+        if any(v.shape != (dim,) or not np.isfinite(v).all() for v in vectors):
+            raise ValueError("incompatible stored vector dimensions or values")
+        return [r["id"] for r in rows], np.stack(vectors)
 
     def opening_chunks(self, ws: str, embedder: str, limit: int) -> list[dict[str, Any]]:
         """The first chunks of each document, taken in turn (newest document first): chunk 0 of every document,
         then chunk 1, ... Used when no chunk matches a question closely (owner decision 2026-11-19)."""
         with self._conn() as c:
             rows = c.execute(
-                "SELECT ch.id, ch.document_id, ch.workspace_id, ch.text, ch.location, d.filename "
+                "SELECT ch.id, ch.document_id, ch.workspace_id, ch.text, ch.location, ch.context, d.filename "
                 "FROM rag_chunks ch JOIN rag_documents d ON d.id = ch.document_id "
                 "WHERE ch.workspace_id=? AND ch.embedder=? AND ch.index_version=? "
                 "ORDER BY ch.ordinal, d.created_at DESC, d.rowid DESC LIMIT ?",
-                (ws, embedder, INDEX_VERSION, limit),
+                (ws, embedder, self.index_version, limit),
             ).fetchall()
         return [{**dict(r), "location": json.loads(r["location"])} for r in rows]
 
@@ -285,13 +341,73 @@ class DocumentStore:
         q = ",".join("?" * len(ids))
         with self._conn() as c:
             rows = c.execute(
-                f"SELECT ch.id, ch.document_id, ch.workspace_id, ch.text, ch.location, d.filename "
+                f"SELECT ch.id, ch.document_id, ch.workspace_id, ch.text, ch.location, ch.context, "
+                f"ch.index_version, ch.embedder, d.filename "
                 f"FROM rag_chunks ch JOIN rag_documents d ON d.id = ch.document_id WHERE ch.id IN ({q})",
                 ids,
             ).fetchall()
         return {r["id"]: {**dict(r), "location": json.loads(r["location"])} for r in rows}
 
+    def generation(self, ws: str) -> str:
+        with self._conn() as c:
+            rows = c.execute("SELECT id,index_version,embedder,updated_at,chunk_count FROM rag_documents "
+                             "WHERE workspace_id=? ORDER BY id", (ws,)).fetchall()
+        return hashlib.sha256(json.dumps([tuple(r) for r in rows]).encode()).hexdigest()
+
+    def vectors_compatible(self, ws: str, dim: int) -> bool:
+        with self._conn() as c:
+            return c.execute("SELECT 1 FROM rag_chunks WHERE workspace_id=? AND length(vector) != ? LIMIT 1",
+                             (ws, dim * 4)).fetchone() is None
+
+    def lexical_search(self, ws: str, query: str, k: int, embedder: str) -> list[tuple[str, float]]:
+        # Quote individual tokens: user input is data, never FTS operators or SQL.
+        from app.rag.embeddings import STOPWORDS
+        terms = list(dict.fromkeys(t.casefold() for t in re.findall(r"\w+(?:[-.:/]\w+)*", query, re.UNICODE)
+                                   if t.casefold() not in STOPWORDS))[:64]
+        if not terms or k <= 0:
+            return []
+        expression = " OR ".join('"' + t.replace('"', '""') + '"' for t in terms)
+        with self._conn() as c:
+            rows = c.execute(
+                "SELECT ch.id, bm25(rag_lexical) AS score FROM rag_lexical "
+                "JOIN rag_chunks ch ON ch.rowid=rag_lexical.rowid "
+                "JOIN rag_documents d ON d.id=ch.document_id "
+                "WHERE rag_lexical MATCH ? AND ch.workspace_id=? AND ch.index_version=? AND ch.embedder=? "
+                "AND d.workspace_id=? ORDER BY score,ch.id LIMIT ?",
+                (expression, ws, self.index_version, embedder, ws, k)).fetchall()
+        return [(r["id"], -float(r["score"])) for r in rows]
+
+    def rebuild_lexical(self) -> None:
+        with self._conn() as c:
+            c.execute(LEXICAL_TABLE)
+            if sqlite3.sqlite_version_info >= (3, 42, 0):
+                c.execute("INSERT INTO rag_lexical(rag_lexical,rank) VALUES('secure-delete',1)")
+            c.execute("INSERT INTO rag_lexical(rag_lexical) VALUES('rebuild')")
+
     # ---- citations ------------------------------------------------------
+    def recent_cited_questions(self, sid: str, ws: str, limit: int, embedder: str) -> list[str]:
+        """Only the contiguous suffix of grounded turns with still-current sources."""
+        with self._conn() as c:
+            rows = c.execute("""
+                WITH recent AS (
+                    SELECT id, request_id, content FROM messages
+                    WHERE session_id=? AND role='user' AND local_only=0 ORDER BY id DESC LIMIT ?
+                )
+                SELECT m.content, COUNT(r.id) AS cited, COUNT(k.id) AS live
+                FROM recent m
+                LEFT JOIN rag_citations r ON r.session_id=? AND r.request_id=m.request_id
+                LEFT JOIN rag_chunks k ON k.id=r.chunk_id AND k.document_id=r.document_id
+                    AND k.workspace_id=r.workspace_id AND k.workspace_id=?
+                    AND k.index_version=? AND k.embedder=? AND (r.excerpt IS NULL OR r.excerpt=k.text)
+                GROUP BY m.id ORDER BY m.id DESC
+            """, (sid, max(0, limit // 2), sid, ws, self.index_version, embedder)).fetchall()
+        questions = []
+        for row in rows:
+            if not row["cited"] or row["cited"] != row["live"]:
+                break
+            questions.append(row["content"])
+        return questions
+
     @staticmethod
     def _cit(row: sqlite3.Row) -> dict[str, Any]:
         ok = row["document_id"] is not None
@@ -315,6 +431,8 @@ class DocumentStore:
                 "filename, location, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
                 rows,
             )
+            for it in items:
+                self._snapshot_citations(c, it["document_id"])
             out = c.execute(
                 f"SELECT * FROM rag_citations WHERE id IN ({','.join('?' * len(rows))}) ORDER BY n", [r[0] for r in rows]
             ).fetchall() if rows else []
@@ -331,8 +449,11 @@ class DocumentStore:
                 chunk = c.execute(
                     "SELECT text FROM rag_chunks WHERE id=? AND workspace_id=?", (row["chunk_id"], row["workspace_id"])
                 ).fetchone()
+            snapshot = row["excerpt"] if row["document_id"] is not None else None
         out = {**self._cit(row), "request_id": row["request_id"], "session_id": row["session_id"]}
-        if chunk is None:  # document deleted (or chunk gone after a content-changing reindex)
+        if snapshot is not None:
+            out["text"] = snapshot
+        elif chunk is None:  # document deleted (or chunk gone after a content-changing reindex)
             out.update(status="source_deleted", document_id=None, filename=None, location=None, text=None)
         else:
             out["text"] = chunk["text"]

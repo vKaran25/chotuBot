@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -23,7 +24,8 @@ class ModelInfo(BaseModel):
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=str(REPO_ROOT / ".env"), env_file_encoding="utf-8", extra="ignore", populate_by_name=True
+        env_file=None if os.getenv("CHOTU_DISABLE_DOTENV") == "1" else str(REPO_ROOT / ".env"),
+        env_file_encoding="utf-8", extra="ignore", populate_by_name=True
     )
 
     nvidia_api_key: SecretStr | None = Field(default=None, validation_alias="NVIDIA_API_KEY")

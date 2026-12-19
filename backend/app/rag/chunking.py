@@ -21,6 +21,11 @@ class Chunk:
     end: int
     text: str
     location: dict[str, Any]
+    context: str = ""
+
+    @property
+    def embedding_text(self) -> str:
+        return f"{self.context}\n{self.text}" if self.context else self.text
 
 
 def chunk_id(document_id: str, section_key: str, start: int, version: str = INDEX_VERSION) -> str:

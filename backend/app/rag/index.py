@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import logging
 import os
 import threading
@@ -24,15 +25,16 @@ def _atomic_write(path: Path, data: bytes) -> None:
 class IndexManager:
     """`IndexFlatIP` over L2-normalised vectors = exact cosine search. Thread-safe."""
 
-    def __init__(self, root: Path, dim: int, embedder_name: str):
+    def __init__(self, root: Path, dim: int, embedder_name: str, version: str = INDEX_VERSION):
         self.root, self.dim, self.embedder_name = Path(root), dim, embedder_name
-        self._cache: dict[str, tuple[faiss.Index, list[str]]] = {}
+        self.version = version
+        self._cache: dict[str, tuple[faiss.Index, list[str], str | None]] = {}
         self._lock = threading.RLock()
 
     def _dir(self, ws: str) -> Path:
         return self.root / ws
 
-    def rebuild(self, ws: str, ids: list[str], vectors: np.ndarray) -> None:
+    def rebuild(self, ws: str, ids: list[str], vectors: np.ndarray, generation: str | None = None) -> None:
         vectors = np.ascontiguousarray(vectors, dtype=np.float32).reshape(-1, self.dim)
         if len(ids) != len(vectors):
             raise ValueError("ids and vectors differ in length")
@@ -43,36 +45,45 @@ class IndexManager:
             d = self._dir(ws)
             d.mkdir(parents=True, exist_ok=True)
             # serialize_index + Python I/O instead of faiss.write_index: works with non-ASCII Windows paths.
-            _atomic_write(d / "index.faiss", faiss.serialize_index(index).tobytes())
-            meta = {"index_version": INDEX_VERSION, "embedder": self.embedder_name, "dim": self.dim, "ids": ids}
+            data = faiss.serialize_index(index).tobytes()
+            _atomic_write(d / "index.faiss", data)
+            meta = {"index_version": self.version, "embedder": self.embedder_name, "dim": self.dim, "ids": ids,
+                    "generation": generation, "checksum": hashlib.sha256(data).hexdigest()}
             _atomic_write(d / "ids.json", json.dumps(meta).encode())
-            self._cache[ws] = (index, list(ids))
+            self._cache[ws] = (index, list(ids), generation)
 
-    def _load(self, ws: str) -> tuple[faiss.Index, list[str]] | None:
+    def _load(self, ws: str, generation: str | None = None) -> tuple[faiss.Index, list[str], str | None] | None:
         d = self._dir(ws)
         try:
             meta = json.loads((d / "ids.json").read_text(encoding="utf-8"))
             if (meta.get("index_version"), meta.get("embedder"), meta.get("dim")) != (
-                INDEX_VERSION, self.embedder_name, self.dim
+                self.version, self.embedder_name, self.dim
             ):
                 return None
-            index = faiss.deserialize_index(np.frombuffer((d / "index.faiss").read_bytes(), dtype=np.uint8))
+            if generation is not None and meta.get("generation") != generation:
+                return None
+            data = (d / "index.faiss").read_bytes()
+            if meta.get("checksum") and hashlib.sha256(data).hexdigest() != meta["checksum"]:
+                return None
+            index = faiss.deserialize_index(np.frombuffer(data, dtype=np.uint8))
             if index.ntotal != len(meta["ids"]) or index.d != self.dim:
                 return None
-            return index, list(meta["ids"])
+            return index, list(meta["ids"]), meta.get("generation")
         except Exception:  # missing or corrupt cache files -> caller rebuilds from SQLite
             return None
 
-    def search(self, ws: str, query: np.ndarray, k: int) -> list[tuple[str, float]] | None:
+    def search(self, ws: str, query: np.ndarray, k: int, generation: str | None = None) -> list[tuple[str, float]] | None:
         """Top-k (chunk_id, cosine) for one workspace, or None when no usable index exists yet."""
         with self._lock:
             entry = self._cache.get(ws)
+            if entry is not None and generation is not None and entry[2] != generation:
+                entry = None
             if entry is None:
-                entry = self._load(ws)
+                entry = self._load(ws, generation)
                 if entry is None:
                     return None
                 self._cache[ws] = entry
-        index, ids = entry
+        index, ids, _ = entry
         if not ids or k <= 0:
             return []
         q = np.ascontiguousarray(query, dtype=np.float32).reshape(1, self.dim)

@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 import re
-from typing import Any
+from typing import Any, ClassVar
 
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
@@ -76,6 +76,7 @@ def sanitize_citations(text: str, n_hits: int) -> tuple[str, list[int]]:
 class FixedReplyModel(BaseChatModel):
     """Offline model that returns one fixed reply (used when no evidence passes the cutoff: no provider call)."""
 
+    response_source: ClassVar[str] = "fixed_refusal"
     reply: str = Field(default=NO_EVIDENCE_REPLY)
 
     @property
@@ -87,6 +88,10 @@ class FixedReplyModel(BaseChatModel):
 
     def _generate(self, messages: list[BaseMessage], stop=None, run_manager=None, **kwargs: Any) -> ChatResult:
         return ChatResult(generations=[ChatGeneration(message=AIMessage(content=self.reply))])
+
+
+class LocalReplyModel(FixedReplyModel):
+    response_source: ClassVar[str] = "local_reply"
 
 
 _WORD = re.compile(r"[a-z0-9]+")

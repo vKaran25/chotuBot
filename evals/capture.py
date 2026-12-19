@@ -73,6 +73,8 @@ def capture_one(client, services, case, report):
         # Other retrievers' scores are not cosine merely because Hit has a score field.
         trace["score_type"] = ("cosine_similarity" if type(docs.retriever).__name__ == "FaissRetriever"
                                else "retriever_specific")
+        if hasattr(docs.retriever, "diagnostics"):
+            trace["retrieval_diagnostics"] = docs.retriever.diagnostics()
         return hits
 
     def recorded_turn(*args, **kwargs):
@@ -146,7 +148,10 @@ def capture(args, gate=None):
                         CHOTU_DEFAULT_MODEL=contract["generator_model"], CHOTU_LANGSMITH_ENABLED=False)
     require(not args.live or settings.key_configured,
             "Configure NVIDIA_API_KEY locally in .env; never paste it into chat.")
-    rag = RagSettings(CHOTU_RAG_DIR=state / "rag", CHOTU_EMBEDDER="fastembed" if args.live else "hash")
+    rag = RagSettings(CHOTU_RAG_DIR=state / "rag", CHOTU_EMBEDDER="fastembed" if args.live else "hash",
+                      CHOTU_CHUNKER="legacy" if args.phase == "p2" else "structured",
+                      CHOTU_RETRIEVAL_STRATEGY="dense" if args.phase == "p2" else "hybrid_rerank",
+                      CHOTU_BGE_QUERY_INSTRUCTION=False)
     app = create_app(settings, rag_settings=rag, callbacks=[])
     services = app.state.services
     application_sha = code_fingerprint((ROOT / "backend/app").rglob("*.py"))
@@ -191,9 +196,18 @@ def capture(args, gate=None):
                                      "retry_statuses": [429, 503], "max_provider_attempts": 4,
                                      "ambiguous_transport_retry": False,
                                      "scope": "This evaluator only; other apps sharing the key must stay idle."},
-                  "retrieval_config": {"embedder": services.documents.embedder.name,
-                                       "chunk_size": CHUNK_SIZE, "chunk_overlap": CHUNK_OVERLAP,
-                                       "top_k": TOP_K, "min_score": services.documents.retriever.min_score},
+                   "retrieval_config": {"embedder": services.documents.embedder.name,
+                                        "chunk_size": CHUNK_SIZE if rag.chunker == "legacy" else None,
+                                        "chunk_overlap": CHUNK_OVERLAP if rag.chunker == "legacy" else None,
+                                        "chunker": rag.chunker, "index_version": services.documents.index_version,
+                                        "chunk_tokens": rag.chunk_tokens if rag.chunker == "structured" else None,
+                                        "overlap_tokens": rag.overlap_tokens if rag.chunker == "structured" else None,
+                                        "strategy": rag.retrieval_strategy, "fusion": rag.fusion,
+                                        "settings": rag.model_dump(mode="json", exclude={"rag_dir", "models_cache_dir"}),
+                                        "reranker_model": rag.reranker_model if services.documents.reranker else None,
+                                        "top_k": TOP_K,
+                                        "min_score": (services.documents.retriever.min_score
+                                                      if rag.retrieval_strategy in {"dense", "lexical"} else None)},
                   "environment": {"python": sys.version, "platform": platform.platform(),
                                   "cpu": platform.processor(), "logical_cpus": psutil.cpu_count(),
                                   "ram_bytes": psutil.virtual_memory().total,

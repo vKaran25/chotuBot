@@ -11,6 +11,7 @@ from app.agent.graph import ChatError
 from app.api.schemas import SESSION_ID_PATTERN, ChatRequest, CreateSessionRequest, SettingsUpdate
 from app.config import VERSION
 from app.models.provider import allowed_models
+from app.observability.diagnostics import current_chat
 from app.agent.service import MODEL_KEY
 
 import re
@@ -36,6 +37,8 @@ def _sse(events) -> Iterator[str]:
 @router.post("/chat", response_model=None)
 def chat(body: ChatRequest, request: Request) -> dict[str, Any] | StreamingResponse:
     svc = _svc(request)
+    if stats := current_chat.get():
+        stats.route = "documents" if body.use_documents else "chat"
     # Streaming (owner-approved 2026-11-19) only when the client asks for it; otherwise the JSON contract is unchanged.
     if "text/event-stream" in request.headers.get("accept", ""):
         events = (svc.documents.chat_stream(body.message, body.session_id, body.workspace_id) if body.use_documents

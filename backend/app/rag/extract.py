@@ -15,7 +15,7 @@ from app.rag.errors import DocumentError
 ALLOWED_TYPES = {".pdf": "pdf", ".md": "md", ".txt": "txt"}
 EXTENSIONS = {v: k for k, v in ALLOWED_TYPES.items()}
 _HEADING = re.compile(r"^ {0,3}(#{1,6})[ \t]+(.*?)[ \t]*#*[ \t]*$")
-_FENCE = re.compile(r"^ {0,3}(```|~~~)")
+_FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 
 logging.getLogger("pypdf").setLevel(logging.ERROR)  # malformed-PDF chatter is reported as an API error instead
 
@@ -69,7 +69,7 @@ def _decode_text(data: bytes) -> str:
     return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
-def validate_and_extract(filename: str, data: bytes) -> Extracted:
+def validate_and_extract(filename: str, data: bytes, *, structure_aware: bool = False) -> Extracted:
     """Check extension, size and content, then extract text with locations. Raises DocumentError."""
     file_type = file_type_for(filename)
     if len(data) > MAX_FILE_BYTES:
@@ -86,7 +86,7 @@ def validate_and_extract(filename: str, data: bytes) -> Extracted:
     if not text.strip():
         raise DocumentError(422, "empty_file", "The file contains no text.")
     if file_type == "md":
-        return Extracted("md", _markdown_sections(text), None)
+        return Extracted("md", _markdown_sections(text, strict_fences=structure_aware), None)
     return Extracted("txt", [Section("all", text, 1, {})], None)
 
 
@@ -118,15 +118,23 @@ def _extract_pdf(data: bytes) -> Extracted:
     return Extracted("pdf", sections, page_count)
 
 
-def _markdown_sections(text: str) -> list[Section]:
+def _markdown_sections(text: str, *, strict_fences: bool = False) -> list[Section]:
     """Split at ATX headings outside fenced code blocks; each section carries its heading path."""
     lines = text.split("\n")
     starts: list[tuple[int, str | None]] = [(0, None)]  # (line index, heading path)
     stack: list[tuple[int, str]] = []
     in_fence = False
+    fence = ""
     for i, line in enumerate(lines):
-        if _FENCE.match(line):
-            in_fence = not in_fence
+        marker = _FENCE.match(line)
+        if marker:
+            value = marker.group(1)
+            if not strict_fences:
+                in_fence = not in_fence
+            elif not in_fence:
+                in_fence, fence = True, value
+            elif value[0] == fence[0] and len(value) >= len(fence) and not line[marker.end():].strip():
+                in_fence = False
             continue
         if in_fence:
             continue
