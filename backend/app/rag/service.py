@@ -17,13 +17,14 @@ from app.config import Settings
 from app.observability.diagnostics import current_chat, ingestion_stage
 from app.rag.answer import DocumentTurn, LocalReplyModel
 from app.rag.chunking import chunk_document
-from app.rag.config import TOP_K, RagSettings
+from app.rag.config import MAX_DOCUMENT_CHUNKS, MAX_FILE_BYTES, TOP_K, RagSettings
+from app.rag.context import is_overview, select_context
 from app.rag.embeddings import Embedder, build_embedder
 from app.rag.errors import DocumentError, not_found
 from app.rag.extract import EXTENSIONS, clean_filename, file_type_for, validate_and_extract
 from app.rag.followup import followup_detail, resolve_search
 from app.rag.index import IndexManager
-from app.rag.retriever import FaissRetriever, Hit, Retriever
+from app.rag.retriever import Evidence, FaissRetriever, Hit, Retriever, SearchRequest
 from app.rag.hybrid import HybridRetriever, LexicalRetriever
 from app.rag.rerank import LocalReranker
 from app.rag.structured import structured_chunks
@@ -79,6 +80,7 @@ def _route(message: str) -> tuple[str, str | None]:
 
 class GeneralTurn(DocumentTurn):
     """Use the ordinary assistant without attaching document excerpts."""
+    allow_tools = True
 
     def model(self, settings, model_id):
         if self.provider == "demo":
@@ -105,8 +107,8 @@ class DocumentService:
         self.root = rag.root(settings)
         self.files_dir = self.root / "files"
         self.embedder = embedder or build_embedder(rag.embedder, rag.models_dir(settings), rag.bge_query_instruction)
-        tokenizer_id = f"{self.embedder.name}:fastembed-{package_version('fastembed')}:tokenizers-{package_version('tokenizers')}"
-        self.index_version = rag.index_version(tokenizer_id)
+        self._tokenizer_id = f"{self.embedder.name}:fastembed-{package_version('fastembed')}:tokenizers-{package_version('tokenizers')}"
+        self.index_version = rag.index_version(self._tokenizer_id)
         self.store = DocumentStore(settings.resolve(settings.db_path), self.index_version)
         self.indexes = IndexManager(self.root / "indexes", self.embedder.dim, self.embedder.name, self.index_version)
         dense = FaissRetriever(self.store, self.indexes, self.embedder, self.rebuild_index)
@@ -118,6 +120,9 @@ class DocumentService:
             else HybridRetriever(dense, lexical, rag, self.reranker))
         self._tokenizer = None
         self._mutate = threading.RLock()  # staging/reindex and retrieval see a consistent generation
+        self.retry_cleanup()
+        if self.chat_service is not None:
+            self.chat_service.prepare_dispatch = self.prepare_dispatch
 
     def close(self) -> None:
         if self.reranker is not None:
@@ -133,11 +138,14 @@ class DocumentService:
     def list_workspaces(self) -> list[dict[str, Any]]:
         return self.store.list_workspaces()
 
-    def create_workspace(self, name: str) -> dict[str, Any]:
-        try:
-            return self.store.create_workspace(name)
-        except WorkspaceNameTaken:
-            raise DocumentError(409, "workspace_name_taken", "A workspace with this name already exists.") from None
+    def create_workspace(self, name: str, owner_session_id: str | None = None) -> dict[str, Any]:
+        with self._mutate:
+            if owner_session_id is not None and not self.storage.session_exists(owner_session_id):
+                raise ChatError(404, "session_not_found", "No such conversation.")
+            try:
+                return self.store.create_workspace(name, owner_session_id)
+            except WorkspaceNameTaken:
+                raise DocumentError(409, "workspace_name_taken", "A workspace with this name already exists.") from None
 
     def set_consent(self, ws_id: str, allowed: bool) -> dict[str, Any]:
         ws = self.store.set_consent(ws_id, allowed)
@@ -154,10 +162,12 @@ class DocumentService:
             if self.rag.chunker == "legacy":
                 chunks = chunk_document(doc_id, extracted)
             else:
-                if self._tokenizer is None:
-                    self._tokenizer = self.embedder.tokenizer()
+                self._prepare_tokenizer()
                 chunks = structured_chunks(doc_id, extracted, self._tokenizer, self.index_version,
                                            self.rag.chunk_tokens, self.rag.overlap_tokens)
+            if len(chunks) > MAX_DOCUMENT_CHUNKS:
+                raise DocumentError(413, "document_limit_exceeded",
+                                    f"The document exceeds {MAX_DOCUMENT_CHUNKS:,} chunks.")
         if stats := current_chat.get():
             stats.ingestion["counts"]["chunks"] = len(chunks)
         with ingestion_stage("embedding"):
@@ -169,12 +179,22 @@ class DocumentService:
                  "start_offset": c.start, "end_offset": c.end, "vector": v}
                 for c, v in zip(chunks, vectors)]
 
+    def _prepare_tokenizer(self) -> None:
+        if self.rag.chunker == "structured" and self._tokenizer is None:
+            tokenizer = self.embedder.tokenizer()
+            version = self.rag.index_version(f"{self._tokenizer_id}:{tokenizer.identity}")
+            self.indexes.set_version(version)
+            self.store.index_version = self.index_version = version
+            self._tokenizer = tokenizer
+
     def rebuild_index(self, ws: str) -> None:
         ids, vecs = self.store.workspace_vectors(ws, self.embedder.name, self.embedder.dim)
         self.indexes.rebuild(ws, ids, vecs, self.store.generation(ws))
 
     def _ensure_workspace(self, ws: str) -> None:
         documents = self.store.list_documents(ws)
+        if documents:
+            self._prepare_tokenizer()
         if (not any(d["index_version"] != self.index_version or d["embedder"] != self.embedder.name
                     for d in documents) and self.store.vectors_compatible(ws, self.embedder.dim)):
             return
@@ -188,7 +208,8 @@ class DocumentService:
             if hashlib.sha256(data).hexdigest() != doc["sha256"]:
                 raise DocumentError(409, "source_file_changed", "A stored original no longer matches its document.")
             extracted = validate_and_extract(doc["filename"], data, structure_aware=self.rag.chunker == "structured")
-            prepared.append(({**doc, "page_count": extracted.page_count}, self._embed_chunks(doc["id"], ws, extracted)))
+            prepared.append(({**doc, "page_count": extracted.page_count, "extraction": extracted.coverage()},
+                             self._embed_chunks(doc["id"], ws, extracted)))
         self.store.replace_workspace(ws, prepared, self.embedder.name)
         self._safe_rebuild(ws)
 
@@ -205,17 +226,23 @@ class DocumentService:
         self.workspace(ws_id)
         filename = clean_filename(raw_name)
         file_type_for(filename)
+        if len(data) > MAX_FILE_BYTES:
+            raise DocumentError(413, "file_too_large", "The file is larger than 10 MB.")
+        sha = hashlib.sha256(data).hexdigest()
+        if dup := self.store.find_duplicate(ws_id, sha):
+            raise self._dup(dup)
         with ingestion_stage("extraction"):
             extracted = validate_and_extract(filename, data, structure_aware=self.rag.chunker == "structured")
         if stats := current_chat.get():
             stats.ingestion["counts"].update(
                 bytes=len(data), total_pages=extracted.page_count,
                 text_pages=len(extracted.sections) if extracted.file_type == "pdf" else None,
-                no_text_pages=extracted.page_count - len(extracted.sections) if extracted.file_type == "pdf" else None,
+                no_text_pages=len(extracted.no_text_pages) if extracted.file_type == "pdf" else None,
+                failed_pages=len(extracted.failed_pages) if extracted.file_type == "pdf" else None,
                 sections=len(extracted.sections), characters=sum(len(s.text) for s in extracted.sections))
-        sha = hashlib.sha256(data).hexdigest()
         waiting = perf_counter()
         with self._mutate:
+            self.workspace(ws_id)  # deletion may have won while extraction ran outside the lock
             if stats is not None:
                 stats.ingestion["stages_ms"]["lock_wait"] = (perf_counter() - waiting) * 1000
             dup = self.store.find_duplicate(ws_id, sha)
@@ -234,7 +261,7 @@ class DocumentService:
                     doc = self.store.insert_document(
                         {"id": doc_id, "workspace_id": ws_id, "filename": filename, "file_type": extracted.file_type,
                          "size_bytes": len(data), "sha256": sha, "page_count": extracted.page_count,
-                         "embedder": self.embedder.name},
+                          "embedder": self.embedder.name, "extraction": extracted.coverage()},
                         chunks,
                     )
             except DuplicateDocument as e:
@@ -275,7 +302,8 @@ class DocumentService:
                 raise DocumentError(409, "source_file_changed", "A stored original no longer matches its document.")
             extracted = validate_and_extract(doc["filename"], data, structure_aware=self.rag.chunker == "structured")
             chunks = self._embed_chunks(doc_id, ws_id, extracted)
-            self.store.replace_chunks(doc_id, chunks, page_count=extracted.page_count, embedder=self.embedder.name)
+            self.store.replace_chunks(doc_id, chunks, page_count=extracted.page_count, embedder=self.embedder.name,
+                                      extraction=extracted.coverage())
             self._safe_rebuild(ws_id)
             return DocumentStore.public(self.store.get_document(doc_id))
 
@@ -284,8 +312,90 @@ class DocumentService:
         with self._mutate:
             doc = self._owned(ws_id, doc_id)
             self.store.delete_document(doc_id)
-            self._path(ws_id, doc_id, doc["file_type"]).unlink(missing_ok=True)
+            self.retry_cleanup()
             self._safe_rebuild(ws_id)
+
+    def delete_session(self, sid: str) -> bool:
+        with self._mutate:
+            deleted, workspaces = self.store.delete_owned_session(sid)
+            for ws in workspaces:
+                self.indexes.drop(ws)
+            self.retry_cleanup()
+            return deleted
+
+    def retry_cleanup(self) -> None:
+        for operation in self.store.pending_cleanup():
+            try:
+                ws = operation["workspace_id"]
+                if ws != "default" and not re.fullmatch(r"[0-9a-f]{32}", ws):
+                    raise ValueError("invalid cleanup scope")
+                if operation["kind"] == "original":
+                    doc_id = operation["document_id"]
+                    if not re.fullmatch(r"[0-9a-f]{32}", doc_id or "") or operation["file_type"] not in EXTENSIONS:
+                        raise ValueError("invalid cleanup source")
+                    path = self._path(ws, doc_id, operation["file_type"])
+                    path.unlink(missing_ok=True)
+                    path.with_name(path.name + ".tmp").unlink(missing_ok=True)
+                else:
+                    directory = self.indexes.root / ws
+                    for name in ("index.faiss", "ids.json", "index.faiss.tmp", "ids.json.tmp"):
+                        (directory / name).unlink(missing_ok=True)
+                self.store.finish_cleanup(operation["id"])
+            except (OSError, ValueError):
+                self.store.finish_cleanup(operation["id"], failed=True)
+                log.warning("local file cleanup pending; retry on restart")
+
+    def prepare_dispatch(self, session_id, turn):
+        if (getattr(turn, "local_only", False)
+                or isinstance(turn, DocumentTurn) and not isinstance(turn, GeneralTurn) and not turn.hits):
+            return [], None, []
+        provenance, history = self.store.history_snapshot(session_id, self.settings.history_message_limit)
+        if getattr(turn, "hits", None):
+            provenance.append({"workspace_id": turn.workspace_id,
+                               "document_ids": sorted({hit.document_id for hit in turn.hits})})
+        # Bound persisted provenance by identity rather than duplicating it each generation.
+        scopes = {}
+        unknown = False
+        for item in provenance:
+            ws = item.get("workspace_id")
+            ids = item.get("document_ids")
+            if item.get("unknown") or not isinstance(ws, str) or not isinstance(ids, list):
+                unknown = True
+                continue
+            if not all(isinstance(doc_id, str) or doc_id is None for doc_id in ids):
+                unknown = True
+                continue
+            scopes.setdefault(ws, set()).update(ids)
+        provenance = [{"workspace_id": ws, "document_ids": sorted(ids, key=str)} for ws, ids in sorted(scopes.items())]
+        if unknown:
+            provenance.append({"unknown": True})
+
+        def authorize():
+            if self.settings.provider == "demo":
+                return
+            if getattr(turn, "workspace_id", None):
+                require_sharing_consent(self.settings, self.workspace(turn.workspace_id))
+                if turn.hits and self.store.generation(turn.workspace_id) != turn.source_generation:
+                    raise DocumentError(409, "source_changed", "Documents changed before model dispatch.")
+            for item in provenance:
+                if item.get("unknown") or not isinstance(item.get("workspace_id"), str):
+                    raise DocumentError(409, "history_consent_required",
+                                        "Legacy document history cannot be safely attributed. Start a new conversation "
+                                        "before sharing with a cloud model.")
+                workspace = self.store.get_workspace(item["workspace_id"])
+                if workspace is None:
+                    raise DocumentError(409, "history_consent_required", "A historical document scope is no longer available.")
+                require_sharing_consent(self.settings, workspace)
+                document_ids = item.get("document_ids")
+                if not isinstance(document_ids, list) or not document_ids:
+                    raise DocumentError(409, "history_consent_required", "Historical document provenance is incomplete.")
+                for doc_id in document_ids:
+                    doc = self.store.get_document(doc_id) if isinstance(doc_id, str) else None
+                    if doc is None or doc["workspace_id"] != workspace["id"]:
+                        raise DocumentError(409, "history_consent_required", "A historical source is no longer available.")
+
+        authorize()
+        return provenance, authorize, history
 
     # ---- citations ------------------------------------------------------
     def citation(self, cit_id: str) -> dict[str, Any]:
@@ -300,6 +410,21 @@ class DocumentService:
         return {"citations": self.store.session_citations(session_id)}
 
     # ---- document chat --------------------------------------------------
+    def search(self, request: SearchRequest) -> Evidence:
+        """Local, generation-independent retrieval; never constructs a generation model."""
+        self.workspace(request.workspace_id)
+        with self._mutate:
+            if request.document_ids is not None:
+                for document_id in request.document_ids:
+                    self._owned(request.workspace_id, document_id)
+            self._ensure_workspace(request.workspace_id)
+            generation = self.store.generation(request.workspace_id)
+            scope = {"document_ids": request.document_ids} if request.document_ids is not None else {}
+            hits = self.retriever.retrieve(request.workspace_id, request.query, request.limit, **scope)
+            if self.store.generation(request.workspace_id) != generation:
+                raise DocumentError(409, "source_changed", "Documents changed during retrieval; please retry.")
+            return Evidence(request.workspace_id, generation, tuple(hits))
+
     def _inventory(self, ws_id: str) -> str:
         documents = self.store.list_documents(ws_id)
         if not documents:
@@ -309,13 +434,27 @@ class DocumentService:
             status = doc["status"]
             if status == "indexed" and (doc["index_version"] != self.index_version
                                         or doc["embedder"] != self.embedder.name or not doc["chunk_count"]):
-                status = "needs reindexing"
+                status = ("index validation pending" if self.rag.chunker == "structured"
+                          and self._tokenizer is None else "needs reindexing")
             pages = doc["page_count"]
             length = ("no fixed page count" if pages is None else
                       f"{pages} page{'s' if pages != 1 else ''}")
             name = doc["filename"]
             fence = "`" * (1 + max(map(len, re.findall(r"`+", name)), default=0))
             lines.append(f"- {fence} {name} {fence} — {length}, {status}")
+            coverage = DocumentStore.public(doc)["extraction"]
+            if doc["file_type"] == "pdf":
+                if coverage is None:
+                    lines.append("  Text coverage unknown; reindex to check.")
+                else:
+                    lines.append(f"  Extractable text: {coverage['text_pages']}/{pages} pages.")
+                    for field, label in (("no_text_page_ranges", "No text extracted"),
+                                         ("failed_page_ranges", "Extraction failed")):
+                        ranges = coverage[field]
+                        if ranges:
+                            shown = ", ".join(str(a) if a == b else f"{a}–{b}" for a, b in ranges[:20])
+                            suffix = " (more ranges in file metadata)" if len(ranges) > 20 else ""
+                            lines.append(f"  {label}: pages {shown}{suffix}.")
         if len(documents) > 50:
             lines.append("Showing the 50 most recent files.")
         if any(doc["file_type"] == "pdf" for doc in documents):
@@ -328,7 +467,8 @@ class DocumentService:
             raise ChatError(404, "session_not_found", "No such conversation.")
         # Reject a conflicting UI chat scope before any route can search or disclose files.
         name = ws["name"].casefold()
-        if re.fullmatch(r"chat:[0-9a-f]{32}", name) and name != f"chat:{session_id}":
+        if ((ws.get("owner_session_id") is not None and ws["owner_session_id"] != session_id)
+                or re.fullmatch(r"chat:[0-9a-f]{32}", name) and name != f"chat:{session_id}"):
             raise not_found("workspace")
         baseline = self.rag.retrieval_strategy == "dense" and self.rag.chunker == "legacy"
         route, reply = ("documents", None) if baseline else _route(message)
@@ -354,6 +494,12 @@ class DocumentService:
                     if stats := current_chat.get():
                         stats.route = "clarify"
                     return LocalTurn(message, "Which topic in your documents should I use for that question?")
+            if not baseline:
+                selected = select_context(self, ws_id, message, query)
+                if selected is not None:
+                    if selected.clarification:
+                        return LocalTurn(message, selected.clarification)
+                    return DocumentTurn(list(selected.hits), self.settings.provider, message, notice=selected.notice)
             retrieved = self.retriever.retrieve(ws_id, query, TOP_K)
             hits = [h for h in retrieved if h.score >= self.retriever.min_score]
             if (stats := current_chat.get()) and hasattr(self.retriever, "diagnostics"):
@@ -383,35 +529,59 @@ class DocumentService:
 
     @staticmethod
     def _overview_request(message: str) -> bool:
-        question = " ".join(message.casefold().split()).strip(" .?!")
-        if re.search(r"\b(?:summari[sz]e|summary|overview)\b", question):
-            return True
-        return bool(re.fullmatch(
-            r"(?:please )?(?:what (?:is|are) (?:in |inside )?(?:this |these |the |my )?"
-            r"(?:files?|documents?|pdfs?)(?: about)?|"
-            r"what do you see (?:in|inside) (?:this|these|the|my) (?:files?|documents?|pdfs?)|"
-            r"what (?:does|do) (?:this|these|the|my) (?:files?|documents?|pdfs?) (?:contain|cover|describe))",
-            question))
+        return is_overview(message)
 
     def _citations(self, result: dict[str, Any], ws_id: str, turn: DocumentTurn) -> list[dict[str, Any]]:
-        items = turn.citation_items()
-        return self.store.add_citations(result["session_id"], result["request_id"], ws_id, items) if items else []
+        return getattr(turn, "saved_citations", [])
+
+    def _prepare_turn(self, message, session_id, ws_id):
+        with self._mutate:
+            turn = self._turn(message, session_id, ws_id)
+            if self.rag.chunker == "legacy" and self.rag.retrieval_strategy == "dense":
+                turn.allow_tools = True  # frozen Phase 2 sample-tool comparison behavior
+            generation = self.store.generation(ws_id)
+            turn.workspace_id = ws_id
+            turn.source_generation = generation
+            turn.saved_citations = []
+
+            def commit(connection, sid, request_id):
+                workspace = connection.execute("SELECT * FROM rag_workspaces WHERE id=?", (ws_id,)).fetchone()
+                if workspace is None or (workspace["owner_session_id"] is not None and workspace["owner_session_id"] != sid):
+                    raise DocumentError(409, "source_changed", "Document scope changed before the answer was saved.")
+                if turn.hits and self.store.generation(ws_id, connection=connection) != generation:
+                    raise DocumentError(409, "source_changed", "Documents changed before the answer was saved; please retry.")
+                for hit in turn.hits:
+                    source = connection.execute(
+                        "SELECT text FROM rag_chunks WHERE id=? AND document_id=? AND workspace_id=? "
+                        "AND index_version=? AND embedder=?",
+                        (hit.chunk_id, hit.document_id, ws_id, self.index_version, self.embedder.name)).fetchone()
+                    if source is None or source["text"] != hit.text:
+                        raise DocumentError(409, "source_changed", "A source changed before the answer was saved.")
+                turn.saved_citations = self.store.add_citations(
+                    sid, request_id, ws_id, turn.citation_items(), connection=connection)
+
+            turn.commit_exchange = commit
+            return turn
 
     def chat(self, message: str, session_id: str | None, ws_id: str) -> dict[str, Any]:
-        turn = self._turn(message, session_id, ws_id)
+        turn = self._prepare_turn(message, session_id, ws_id)
         result = self.chat_service.chat(message, session_id, context=turn)
         result["citations"] = self._citations(result, ws_id, turn)
         return result
 
     def chat_stream(self, message: str, session_id: str | None, ws_id: str) -> Iterator[dict[str, Any]]:
         """Same checks as `chat`, raised eagerly; then the streamed events with citations added to `done`."""
-        turn = self._turn(message, session_id, ws_id)
+        turn = self._prepare_turn(message, session_id, ws_id)
         events = self.chat_service.chat_stream(message, session_id, context=turn)
 
         def with_citations() -> Iterator[dict[str, Any]]:
-            for ev in events:
-                if ev["type"] == "done":
-                    ev["response"]["citations"] = self._citations(ev["response"], ws_id, turn)
-                yield ev
+            try:
+                for ev in events:
+                    if ev["type"] == "done":
+                        ev["response"]["citations"] = self._citations(ev["response"], ws_id, turn)
+                    yield ev
+            finally:
+                if close := getattr(events, "close", None):
+                    close()
 
         return with_citations()

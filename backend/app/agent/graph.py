@@ -9,6 +9,7 @@ from langchain_core.messages import AIMessage, AnyMessage, SystemMessage, ToolMe
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 
+from app.errors import ChatError
 from app.observability.diagnostics import current_chat
 from app.tools.registry import SampleToolRegistry
 
@@ -22,14 +23,6 @@ SYSTEM_PROMPT = (
     "Write short, clear answers using simple Markdown (short paragraphs, bullet lists, code blocks) and no decorative symbols."
 )
 MAX_CALLS_PER_STEP = 5
-
-
-class ChatError(Exception):
-    """An error with a stable machine code and HTTP status (see the approved API contract)."""
-
-    def __init__(self, status_code: int, code: str, message: str):
-        super().__init__(message)
-        self.status_code, self.code, self.message = status_code, code, message
 
 
 class ProviderError(ChatError):
@@ -70,17 +63,39 @@ def build_graph(
     max_rounds: int,
     ai_log: list[AIMessage],
     activity_log: list[dict[str, Any]],
+    authorize=None,
+    allow_tools: bool = True,
+    document_runner=None,
 ):
     """`ai_log` / `activity_log` collect AI messages and tool activity even from a run that later fails,
     so usage and tool-call counts are always recorded."""
-    llm = model.bind_tools(registry.langchain_tools())
+    llm = model.bind_tools(registry.langchain_tools()) if allow_tools else model
     stats = current_chat.get()
+    calls = 0
 
     def llm_call(state: AgentState, config) -> dict[str, Any]:
+        nonlocal calls
         try:
-            if stats and stats.source == "provider":
-                stats.provider_calls += 1
-            resp = llm.invoke([SystemMessage(SYSTEM_PROMPT), *state["messages"]], config)
+            if document_runner is not None and calls >= 1:
+                raise ChatError(502, "document_generation_call_limit", "The document answer exceeded its one-call budget.")
+            messages = [SystemMessage(SYSTEM_PROMPT), *state["messages"]]
+            if document_runner is not None:
+                from app.agent.budget import DOCUMENT_INPUT_CHARACTERS
+                if sum(len(str(message.content)) for message in messages) > DOCUMENT_INPUT_CHARACTERS:
+                    raise ChatError(413, "document_context_too_large", "Document input exceeds its approved budget.")
+
+            def dispatch():
+                if authorize is not None:
+                    authorize()
+                if stats and stats.source == "provider":
+                    stats.provider_calls += 1
+                if document_runner is not None:
+                    from app.agent.budget import DOCUMENT_OUTPUT_TOKENS
+                    return llm.invoke(messages, config, max_tokens=DOCUMENT_OUTPUT_TOKENS)
+                return llm.invoke(messages, config)
+
+            calls += 1
+            resp = document_runner(dispatch) if document_runner is not None else dispatch()
         except ChatError:
             raise
         except Exception as e:  # network, auth, rate limit, provider 5xx ...
@@ -88,6 +103,10 @@ def build_graph(
         if not isinstance(resp, AIMessage):
             raise MalformedModelOutput()
         ai_log.append(resp)
+        if document_runner is not None:
+            from app.agent.budget import DOCUMENT_OUTPUT_TOKENS
+            if resp.usage_metadata and resp.usage_metadata.get("output_tokens", 0) > DOCUMENT_OUTPUT_TOKENS:
+                raise ChatError(502, "document_generation_output_limit", "The model exceeded the document output budget.")
         text = reply_text(resp)  # raises on malformed
         if not resp.tool_calls and not text.strip():
             raise MalformedModelOutput("The model returned an empty response.")
@@ -98,7 +117,10 @@ def build_graph(
         out_msgs: list[ToolMessage] = []
         for i, tc in enumerate(last.tool_calls):
             call_id = tc.get("id") or f"call_{len(activity_log)}"
-            if i >= MAX_CALLS_PER_STEP:
+            if not allow_tools:
+                act = {"id": call_id, "name": str(tc.get("name"))[:60], "args": {}, "status": "denied",
+                       "result": None, "error": "Tools are disabled for document-grounded answers."}
+            elif i >= MAX_CALLS_PER_STEP:
                 act = {"id": call_id, "name": str(tc.get("name"))[:60], "args": {}, "status": "error",
                        "result": None, "error": f"Too many tool calls in one step (max {MAX_CALLS_PER_STEP})."}
             else:

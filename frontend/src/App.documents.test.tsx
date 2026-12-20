@@ -76,7 +76,12 @@ describe("App with files", () => {
     await user.upload(screen.getByLabelText("Choose files"), new File(["%PDF-"], "orion-handbook.pdf", { type: "application/pdf" }));
     const chips = await screen.findByRole("list", { name: "Attached files" });
     await waitFor(() => expect(within(chips).getByRole("button", { name: "Remove orion-handbook.pdf" })).toBeInTheDocument());
-    expect(calls.find((c) => c.url === "/api/workspaces" && c.method === "POST")?.body).toEqual({ name: `chat:${SID}` });
+    expect(calls.find((c) => c.url === "/api/workspaces" && c.method === "POST")?.body).toEqual({
+      name: `chat:${SID}`, owner_session_id: SID,
+    });
+    expect(calls.some((c) => c.url === `/api/workspaces/${WSID}/consent`)).toBe(false);
+    expect(screen.getByText("Indexed locally. Cloud sharing is off.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Allow sharing" }));
     expect(calls.find((c) => c.url === `/api/workspaces/${WSID}/consent`)?.body).toEqual({ allowed: true });
     expect((calls.find((c) => c.url === "/api/documents")?.body as FormData).get("workspace_id")).toBe(WSID);
 
@@ -137,7 +142,44 @@ describe("App with files", () => {
     expect(screen.queryByRole("list", { name: "Attached files" })).not.toBeInTheDocument();
   });
 
-  it("deleting a chat deletes its files", async () => {
+  it("shows partial extraction, preserves successful uploads and requires explicit sharing and revocation", async () => {
+    const calls = mockFetch((url, init) => {
+      if (url === "/api/sessions" && init?.method === "POST") return { status: 201, body: SUMMARY };
+      if (url === "/api/workspaces" && init?.method === "POST") return {
+        status: 201, body: { ...CHAT_WS, sharing: { allowed: false, updated_at: null } },
+      };
+      if (url === `/api/workspaces/${WSID}/consent`) {
+        return { body: { ...CHAT_WS, sharing: { allowed: JSON.parse(init?.body as string).allowed, updated_at: "now" } } };
+      }
+      if (url === "/api/documents" && init?.method === "POST") {
+        const file = (init.body as FormData).get("file") as File;
+        if (file.name === "partial.pdf") return { status: 201, body: { ...DOC, filename: file.name,
+          extraction: { total_pages: 40, text_pages: 37, no_text_page_ranges: [[9, 9], [24, 24]],
+            failed_page_ranges: [[10, 10]], warnings: ["no_text_pages", "page_extraction_failed"], limitations: "No OCR" } } };
+        return { status: file.name === "duplicate.pdf" ? 409 : 422,
+          body: { error: { code: "upload_failed", message: file.name === "duplicate.pdf" ? "Already in workspace" : "No readable text" } } };
+      }
+      return undefined;
+    });
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByRole("button", { name: "Add files" });
+    await user.upload(screen.getByLabelText("Choose files"), [
+      new File(["pdf"], "partial.pdf"), new File(["bad"], "broken.pdf"), new File(["dup"], "duplicate.pdf"),
+    ]);
+    expect(await screen.findByText("Text: 37/40 pages; no text: 9, 24; extraction failed: 10")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("duplicate.pdf: Already in workspace"));
+    expect(screen.getByRole("alert")).toHaveTextContent("broken.pdf: No readable text");
+    expect(screen.getByRole("button", { name: "Remove partial.pdf" })).toBeInTheDocument();
+    expect(calls.filter((call) => call.url.endsWith("/consent"))).toHaveLength(0);
+    await user.click(screen.getByRole("button", { name: "Allow sharing" }));
+    await user.click(await screen.findByRole("button", { name: "Revoke sharing" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Allow sharing" })).toBeEnabled());
+    expect(calls.filter((call) => call.url.endsWith("/consent")).map((call) => call.body))
+      .toEqual([{ allowed: true }, { allowed: false }]);
+  });
+
+  it("deleting a chat leaves owned-file cleanup to the backend", async () => {
     const calls = mockFetch((url, init) => {
       if (url === "/api/sessions" && (init?.method ?? "GET") === "GET") return { body: { sessions: [SUMMARY] } };
       if (url === `/api/documents?workspace_id=${WSID}`) return { body: { documents: [DOC] } };
@@ -149,8 +191,8 @@ describe("App with files", () => {
     await user.click(await screen.findByRole("button", { name: "Options for q" }));
     await user.click(screen.getByRole("menuitem", { name: "Delete" }));
     await user.click(screen.getByRole("button", { name: "Delete" }));
-    await waitFor(() => expect(calls.some((c) => c.method === "DELETE" && c.url.startsWith(`/api/documents/${DOC.id}`))).toBe(true));
-    expect(calls.some((c) => c.method === "DELETE" && c.url === `/api/sessions/${SID}`)).toBe(true);
+    await waitFor(() => expect(calls.some((c) => c.method === "DELETE" && c.url === `/api/sessions/${SID}`)).toBe(true));
+    expect(calls.some((c) => c.method === "DELETE" && c.url.startsWith(`/api/documents/${DOC.id}`))).toBe(false);
   });
 
   it("streams the reply while it is being written", async () => {

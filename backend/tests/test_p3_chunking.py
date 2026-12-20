@@ -59,6 +59,7 @@ def check_source_invariants(doc, tokenizer=None):
             if tokenizer is None:
                 assert len(chunk.text) <= 1000 and end - chunk.start <= 150
             else:
+                assert chunk.end > end, "a structured chunk must contribute new source text"
                 assert len(tokenizer.spans(chunk.embedding_text)) <= 256
                 assert len(tokenizer.spans(chunk.context)) <= 32
                 assert len(tokenizer.spans(source[chunk.start:end])) <= 32
@@ -93,6 +94,19 @@ def test_p3_d01_balance_one_token_tail(overlap):
     lengths = [len(tok.spans(text[a:b])) for a, b in spans]
     assert len(lengths) == 2 and abs(lengths[0] - lengths[1]) <= 1
     assert sum(lengths) == 257 + overlap
+
+
+def test_p3_d04_overlap_cannot_repeat_a_prior_block_endpoint():
+    text = "heading " * 48 + "\n\n" + "body " * 300
+    tokenizer = WordTokenizer()
+    spans = token_windows(text, tokenizer, 224, 32)
+    assert spans[0] == (0, len(("heading " * 48).rstrip()))
+    assert all(end > previous_end for (_, previous_end), (_, end) in zip(spans, spans[1:]))
+    assert all(len(tokenizer.spans(text[start:end])) <= 224 for start, end in spans)
+    covered = set()
+    for start, end in spans:
+        covered.update(range(start, end))
+    assert all(index in covered for index, char in enumerate(text) if not char.isspace())
 
 
 def test_P3_REQ04_token_limits_overlap_and_complete_coverage():
@@ -140,6 +154,19 @@ def test_P3_REQ04_pdf_continuations_keep_page_sources_and_duplicate_evidence():
     chunks = structured_chunks("d", doc, WordTokenizer(), "v2-test", 64, 8)
     assert [c.location["page"] for c in chunks] == [1, 2]
     assert all("Repeat header" in c.text for c in chunks)
+
+
+def test_p3_d04_text_only_pdf_heading_guess_is_not_promoted():
+    from evals.experiments.phase3_headings import compare_heading_heuristic
+
+    report = compare_heading_heuristic()
+    assert report["false_assignments"] == 3
+    doc = Extracted("pdf", [Section("p1", "CONFIDENTIAL\nRETURN VALUE\nAVL deletion uses rotations.", 0, {"page": 1}),
+                             Section("p2", "CONFIDENTIAL\nKEY VALUE\ncontinued evidence", 0, {"page": 2})], 2)
+    chunks = structured_chunks("development", doc, WordTokenizer(), "pdf-unchanged")
+    assert [chunk.location for chunk in chunks] == [{"page": 1}, {"page": 2}]
+    assert all(chunk.context == "" for chunk in chunks)
+    assert all(chunk.text == section.text for chunk, section in zip(chunks, doc.sections))
 
 
 def test_P3_REQ04_model_tokenizer_is_cloned_and_not_silently_truncated():

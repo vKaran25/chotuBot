@@ -24,6 +24,7 @@ router = APIRouter(prefix="/api")
 class CreateWorkspace(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     name: str = Field(min_length=1, max_length=60)
+    owner_session_id: str | None = Field(default=None, pattern=SESSION_ID_PATTERN)
 
 
 class ConsentUpdate(BaseModel):
@@ -51,12 +52,13 @@ def _doc_id(doc_id: str) -> str:
 @router.get("/workspaces")
 def list_workspaces(request: Request) -> dict[str, Any]:
     svc = _docs(request)
-    return {"workspaces": svc.list_workspaces(), "consent_required": provider_shares_data(svc.settings)}
+    return {"workspaces": svc.list_workspaces(), "consent_required": provider_shares_data(svc.settings),
+            "pending_cleanup": svc.store.cleanup_count()}
 
 
 @router.post("/workspaces", status_code=201)
 def create_workspace(body: CreateWorkspace, request: Request) -> dict[str, Any]:
-    return _docs(request).create_workspace(body.name)
+    return _docs(request).create_workspace(body.name, body.owner_session_id)
 
 
 @router.put("/workspaces/{workspace_id}/consent")

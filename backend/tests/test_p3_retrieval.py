@@ -184,7 +184,7 @@ def test_P3_REQ10_invalid_reranker_output_does_not_drop_hybrid_results(client):
             return [float("nan")]
     retriever.reranker = Invalid()
     assert retriever.retrieve("default", "ERR_AUTH_42", 5)
-    assert retriever.diagnostics()["fallback"] == "reranker_unavailable"
+    assert retriever.diagnostics()["fallback"] == "reranker_malformed_scores"
 
 
 def test_P3_REQ15_unsupported_factual_request_refuses_but_overview_uses_openings(client):

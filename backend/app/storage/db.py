@@ -7,7 +7,7 @@ import uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any, Callable, Iterator
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS sessions (
@@ -67,6 +67,11 @@ class Storage:
             c.executescript(SCHEMA)
             if "local_only" not in {r["name"] for r in c.execute("PRAGMA table_info(messages)")}:
                 c.execute("ALTER TABLE messages ADD COLUMN local_only INTEGER NOT NULL DEFAULT 0")
+            columns = {r["name"] for r in c.execute("PRAGMA table_info(messages)")}
+            if "document_provenance" not in columns:
+                c.execute("ALTER TABLE messages ADD COLUMN document_provenance TEXT NOT NULL DEFAULT '[]'")
+            if "provenance_checked" not in columns:
+                c.execute("ALTER TABLE messages ADD COLUMN provenance_checked INTEGER NOT NULL DEFAULT 0")
             self._drop_legacy_cost_columns(c)
 
     @staticmethod
@@ -167,6 +172,8 @@ class Storage:
         tool_activity: list[dict[str, Any]],
         request_id: str,
         *, local_only: bool = False,
+        extra_writes: Callable[[sqlite3.Connection, str, str], None] | None = None,
+        document_provenance: list[dict[str, Any]] | None = None,
     ) -> str:
         """Persist a user+assistant exchange atomically; creates the session when sid is None."""
         with self._conn() as c:
@@ -182,17 +189,34 @@ class Storage:
                 if row["title"] == "New conversation":
                     c.execute("UPDATE sessions SET title=? WHERE id=?", (_title_from(user_text), sid))
             c.execute(
-                "INSERT INTO messages (session_id, role, content, tool_activity, request_id, created_at, local_only) "
-                "VALUES (?,?,?,?,?,?,?)",
-                (sid, "user", user_text, "[]", request_id, ts, local_only),
+                "INSERT INTO messages (session_id, role, content, tool_activity, request_id, created_at, local_only,"
+                "document_provenance,provenance_checked) VALUES (?,?,?,?,?,?,?,?,1)",
+                (sid, "user", user_text, "[]", request_id, ts, local_only, json.dumps(document_provenance or [])),
             )
             c.execute(
-                "INSERT INTO messages (session_id, role, content, tool_activity, request_id, created_at, local_only) "
-                "VALUES (?,?,?,?,?,?,?)",
-                (sid, "assistant", assistant_text, json.dumps(tool_activity), request_id, ts, local_only),
+                "INSERT INTO messages (session_id, role, content, tool_activity, request_id, created_at, local_only,"
+                "document_provenance,provenance_checked) VALUES (?,?,?,?,?,?,?,?,1)",
+                (sid, "assistant", assistant_text, json.dumps(tool_activity), request_id, ts, local_only,
+                 json.dumps(document_provenance or [])),
             )
             c.execute("UPDATE sessions SET updated_at=? WHERE id=?", (ts, sid))
+            if extra_writes is not None:
+                extra_writes(c, sid, request_id)
         return sid
+
+    def saved_request(self, request_id: str) -> dict[str, Any] | None:
+        with self._conn() as c:
+            answer = c.execute("SELECT session_id,content,tool_activity FROM messages "
+                               "WHERE request_id=? AND role='assistant' ORDER BY id DESC LIMIT ?",
+                               (request_id, 1)).fetchone()
+            if answer is None:
+                return None
+            usage = c.execute("SELECT * FROM usage_records WHERE request_id=?", (request_id,)).fetchone()
+        fields = ("model", "input_tokens", "output_tokens", "total_tokens", "latency_ms", "tool_call_count")
+        return {"session_id": answer["session_id"], "request_id": request_id,
+                "message": {"role": "assistant", "content": answer["content"]},
+                "tool_activity": json.loads(answer["tool_activity"]),
+                "usage": {field: usage[field] for field in fields} if usage else None}
 
     # ---- usage ----------------------------------------------------------
     USAGE_COLS = (

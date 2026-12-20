@@ -10,6 +10,7 @@ from time import perf_counter
 
 from app.rag.retriever import Hit
 from app.rag.errors import DocumentError
+from app.rag.rerank import RerankerMalformedOutput
 
 log = logging.getLogger(__name__)
 
@@ -24,14 +25,16 @@ class LexicalRetriever:
     def diagnostics(self) -> dict:
         return self._diagnostics.get() or {}
 
-    def retrieve(self, workspace_id: str, query: str, k: int) -> list[Hit]:
+    def retrieve(self, workspace_id: str, query: str, k: int, *,
+                 document_ids: frozenset[str] | None = None) -> list[Hit]:
         self._diagnostics.set(None)
+        scope = {"document_ids": document_ids} if document_ids is not None else {}
         try:
-            found = self.store.lexical_search(workspace_id, query, k, self.embedder_name)
+            found = self.store.lexical_search(workspace_id, query, k, self.embedder_name, **scope)
         except sqlite3.DatabaseError:
             try:
                 self.store.rebuild_lexical()
-                found = self.store.lexical_search(workspace_id, query, k, self.embedder_name)
+                found = self.store.lexical_search(workspace_id, query, k, self.embedder_name, **scope)
             except sqlite3.DatabaseError:
                 raise DocumentError(503, "lexical_unavailable", "The local lexical index could not be rebuilt.") from None
         rows = self.store.get_chunks([cid for cid, _ in found])
@@ -39,7 +42,8 @@ class LexicalRetriever:
         for cid, score in found:
             row = rows.get(cid)
             if (row is not None and row["workspace_id"] == workspace_id
-                    and row["index_version"] == self.store.index_version and row["embedder"] == self.embedder_name):
+                    and row["index_version"] == self.store.index_version and row["embedder"] == self.embedder_name
+                    and (document_ids is None or row["document_id"] in document_ids)):
                 hits.append(Hit(cid, row["document_id"], row["filename"], row["text"], row["location"], score,
                                 row["context"], {"bm25": score}, {"lexical": len(hits) + 1}))
         valid_ids = {h.chunk_id for h in hits}
@@ -86,25 +90,38 @@ class HybridRetriever:
     def diagnostics(self) -> dict:
         return self._diagnostics.get() or {}
 
-    def retrieve(self, workspace_id: str, query: str, k: int) -> list[Hit]:
+    def retrieve(self, workspace_id: str, query: str, k: int, *,
+                 document_ids: frozenset[str] | None = None) -> list[Hit]:
         self._diagnostics.set(None)
         timing = {}
         counts = {"reranked": 0}
         rejected = []
+        scope = {"document_ids": document_ids} if document_ids is not None else {}
+        candidate_stages = {}
+
+        def snapshot(name, hits, depth):
+            candidate_stages[name] = {
+                "requested_depth": depth,
+                "hits": [{"chunk_id": h.chunk_id, "document_id": h.document_id,
+                          "scores": dict(h.scores), "ranks": dict(h.ranks)} for h in hits],
+            }
 
         def reject(hit, reason):
             rejected.append({"chunk_id": hit.chunk_id, "reason": reason,
                              "scores": hit.scores, "ranks": hit.ranks})
 
         started = perf_counter()
-        dense = self.dense.retrieve(workspace_id, query, self.settings.candidate_k)
+        dense = self.dense.retrieve(workspace_id, query, self.settings.candidate_k, **scope)
+        snapshot("dense", dense, self.settings.candidate_k)
         timing["dense_seconds"] = perf_counter() - started
         timing.update(self.dense.diagnostics().get("stages", {}))
         started = perf_counter()
-        lexical = self.lexical.retrieve(workspace_id, query, self.settings.candidate_k)
+        lexical = self.lexical.retrieve(workspace_id, query, self.settings.candidate_k, **scope)
+        snapshot("lexical", lexical, self.settings.candidate_k)
         timing["lexical_seconds"] = perf_counter() - started
         started = perf_counter()
         candidates = fuse(dense, lexical, self.settings.fusion, self.settings.rrf_constant, self.settings.dense_weight)
+        snapshot("fused", candidates, self.settings.candidate_k * 2)
         counts.update(dense=len(dense), lexical=len(lexical), fused=len(candidates))
         channels = {"dense": self.dense.diagnostics(), "lexical": self.lexical.diagnostics()}
         # Provisional evidence gate: exact-term evidence OR the legacy dense evidence threshold.
@@ -116,6 +133,7 @@ class HybridRetriever:
             else:
                 reject(h, "evidence_gate")
         counts["eligible"] = len(eligible)
+        snapshot("eligible", eligible, self.settings.candidate_k * 2)
         for h in eligible[self.settings.candidate_k:]:
             reject(h, "candidate_limit")
         candidates = eligible[:self.settings.candidate_k]
@@ -126,31 +144,39 @@ class HybridRetriever:
             started = perf_counter()
             try:
                 scores = self.reranker.score(query, candidates)
-                if len(scores) != len(candidates) or not all(math.isfinite(s) for s in scores):
-                    raise ValueError("invalid reranker scores")
+                try:
+                    if len(scores) != len(candidates) or any(
+                            isinstance(s, (bool, str)) or not math.isfinite(s) for s in scores):
+                        raise ValueError
+                except (TypeError, ValueError, OverflowError):
+                    raise RerankerMalformedOutput("invalid reranker scores") from None
                 candidates = sorted(
                     (replace(h, score=float(score), scores={**h.scores, "reranker_logit": float(score)})
                      for h, score in zip(candidates, scores)), key=lambda h: (-h.score, h.chunk_id))
                 candidates = [replace(h, ranks={**h.ranks, "reranker": i})
                               for i, h in enumerate(candidates, 1)]
                 counts["reranked"] = len(candidates)
+                snapshot("reranked_before_cutoff", candidates, self.settings.candidate_k)
                 for h in candidates:
                     if h.score < self.settings.rerank_min_score:
                         reject(h, "reranker_cutoff")
                 candidates = [h for h in candidates if h.score >= self.settings.rerank_min_score]
             except Exception as exc:
                 # Never log exception messages: model failures can contain document text.
-                fallback = "reranker_timeout" if isinstance(exc, TimeoutError) else "reranker_unavailable"
+                fallback = getattr(exc, "code", None) or (
+                    "reranker_timeout" if isinstance(exc, TimeoutError) else "reranker_unavailable")
                 log.warning("%s; using hybrid retrieval", fallback)
             timing["rerank_seconds"] = perf_counter() - started
         counts["accepted"] = len(candidates)
+        snapshot("accepted", candidates, self.settings.candidate_k)
         rows = self.dense.store.get_chunks([h.chunk_id for h in candidates])
         valid = []
         for h in candidates:
             row = rows.get(h.chunk_id)
             if (row is None or row["workspace_id"] != workspace_id
                     or row["index_version"] != self.dense.store.index_version
-                    or row["embedder"] != self.dense.embedder.name):
+                    or row["embedder"] != self.dense.embedder.name
+                    or document_ids is not None and row["document_id"] not in document_ids):
                 reject(h, "source_invalid")
             else:
                 valid.append(h)
@@ -160,10 +186,12 @@ class HybridRetriever:
         for h in candidates[max(0, k):]:
             reject(h, "delivery_limit")
         counts["delivered"] = len(hits)
+        snapshot("delivered", hits, max(0, k))
         self._diagnostics.set({"strategy": self.settings.retrieval_strategy, "fusion": self.settings.fusion,
                                "index_version": self.dense.store.index_version, "fallback": fallback,
                                "stages": timing, "counts": counts, "rejected": rejected,
-                               "channels": channels,
+                                "channels": channels,
+                                "candidate_stages": candidate_stages,
                                "dense_count": len(dense), "lexical_count": len(lexical),
                                "hits": [{"chunk_id": h.chunk_id, "document_id": h.document_id,
                                          "scores": h.scores, "ranks": h.ranks} for h in hits]})

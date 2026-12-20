@@ -8,7 +8,8 @@ from typing import Any, Callable, Iterator
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import AIMessage, HumanMessage
 
-from app.agent.graph import AgentLoopLimit, ChatError, build_graph, reply_text
+from app.agent.graph import AgentLoopLimit, ChatError, SYSTEM_PROMPT, build_graph, reply_text
+from app.agent.budget import DocumentCalls
 from app.config import Settings
 from app.models.provider import MissingApiKey, ModelNotAllowed, build_chat_model
 from app.observability.diagnostics import ChatRequestStats, current_chat
@@ -34,6 +35,8 @@ class ChatService:
         self.settings, self.storage, self.registry = settings, storage, registry
         self.model_factory = model_factory
         self.callbacks = callbacks or []
+        self.prepare_dispatch = None
+        self.document_calls = DocumentCalls()
         self._models = settings.load_models()  # read once at startup
 
     def effective_model(self) -> str:
@@ -62,9 +65,11 @@ class ChatService:
         usage: dict[str, Any] | None = None
         try:
             try:
+                provenance, authorize, history = self._dispatch(session_id, context)
                 model = self._model(context, model_id, stats)
-                history = self.storage.recent_messages(sid, self.settings.history_message_limit) if sid else []
-                graph = build_graph(model, self.registry, self.settings.max_tool_rounds, ai_log, activity)
+                graph = build_graph(model, self.registry, self.settings.max_tool_rounds, ai_log, activity,
+                                    authorize=authorize, allow_tools=getattr(context, "allow_tools", True),
+                                    document_runner=self.document_calls.invoke if getattr(context, "budgeted", False) else None)
                 msgs = [HumanMessage(m["content"]) if m["role"] == "user" else AIMessage(m["content"]) for m in history]
                 msgs.append(HumanMessage(context.model_input(message) if context is not None else message))
                 final = graph.invoke(
@@ -77,8 +82,7 @@ class ChatService:
                 text = reply_text(last)[:MAX_REPLY_CHARS]
                 if context is not None:
                     text = context.finalize(text)
-                sid = self.storage.save_exchange(sid, message, text, activity, request_id,
-                                                 local_only=getattr(context, "local_only", False))
+                sid = self._save(sid, message, text, activity, request_id, context, provenance)
                 result = {"text": text}
             except MissingApiKey as e:
                 raise ChatError(503, "missing_api_key", f"No API key is configured on the backend. Set {self.settings.key_env_var} in .env and restart.") from e
@@ -117,31 +121,60 @@ class ChatService:
         ai_log: list[AIMessage] = []
         activity: list[dict[str, Any]] = []
         try:
+            provenance, authorize, history = self._dispatch(session_id, context)
             model = self._model(context, model_id, stats)
+        except ChatError as err:
+            self._record_usage(request_id, session_id, model_id, ai_log, activity, started, _status_for(err.code), err.code)
+            raise
         except (MissingApiKey, ModelNotAllowed) as e:
             err = (ChatError(503, "missing_api_key", f"No API key is configured on the backend. Set {self.settings.key_env_var} in .env and restart.")
                    if isinstance(e, MissingApiKey)
                    else ChatError(503, "model_unavailable", "The selected model is not in the allowed tool-capable model list."))
             self._record_usage(request_id, session_id, model_id, ai_log, activity, started, _status_for(err.code), err.code)
             raise err from e
-        history = self.storage.recent_messages(session_id, self.settings.history_message_limit) if session_id else []
-        graph = build_graph(model, self.registry, self.settings.max_tool_rounds, ai_log, activity)
+        graph = build_graph(model, self.registry, self.settings.max_tool_rounds, ai_log, activity,
+                            authorize=authorize, allow_tools=getattr(context, "allow_tools", True),
+                            document_runner=self.document_calls.invoke if getattr(context, "budgeted", False) else None)
         msgs = [HumanMessage(m["content"]) if m["role"] == "user" else AIMessage(m["content"]) for m in history]
         msgs.append(HumanMessage(context.model_input(message) if context is not None else message))
         run = (graph, msgs, message, session_id, context, request_id, model_id, started, ai_log, activity,
-               [] if stats.source == "local_reply" else self.callbacks)
+               [] if stats.source == "local_reply" else self.callbacks, provenance)
         return self._stream_events(*run)
 
     def _model(self, context, model_id, stats):
         model = context.model(self.settings, model_id) if context is not None else None
         if model is None:
-            model = self.model_factory(self.settings, model_id)
+            if self.model_factory is build_chat_model and getattr(context, "budgeted", False):
+                model = build_chat_model(self.settings, model_id, document_budget=True)
+            else:
+                model = self.model_factory(self.settings, model_id)
         stats.source = getattr(model, "response_source", None) or (
             "demo" if self.settings.provider == "demo" else "provider")
         return model
 
+    def _dispatch(self, session_id, context):
+        if self.prepare_dispatch:
+            provenance, authorize, history = self.prepare_dispatch(session_id, context)
+        else:
+            provenance, authorize = [], None
+            history = self.storage.recent_messages(session_id, self.settings.history_message_limit) if session_id else []
+        if getattr(context, "budgeted", False):
+            history = context.pack_history(history, SYSTEM_PROMPT)
+        return provenance, authorize, history
+
+    def close(self):
+        self.document_calls.close()
+
+    def _save(self, sid, message, text, activity, request_id, context, provenance):
+        try:
+            return self.storage.save_exchange(
+                sid, message, text, activity, request_id, local_only=getattr(context, "local_only", False),
+                extra_writes=getattr(context, "commit_exchange", None), document_provenance=provenance)
+        except KeyError:
+            raise ChatError(404, "session_not_found", "The conversation was deleted before the answer was saved.") from None
+
     def _stream_events(self, graph, msgs, message, session_id, context, request_id, model_id, started, ai_log, activity,
-                       callbacks):
+                       callbacks, provenance):
         def fail(status: str, code: str) -> None:
             self._record_usage(request_id, session_id, model_id, ai_log, activity, started, status, code)
 
@@ -176,8 +209,7 @@ class ChatService:
             text = reply_text(last)[:MAX_REPLY_CHARS]
             if context is not None:
                 text = context.finalize(text)
-            sid = self.storage.save_exchange(session_id, message, text, activity, request_id,
-                                             local_only=getattr(context, "local_only", False))
+            sid = self._save(session_id, message, text, activity, request_id, context, provenance)
         except ChatError as e:
             fail(_status_for(e.code), e.code)
             yield {"type": "error", "error": {"code": e.code, "message": e.message}}
@@ -186,7 +218,7 @@ class ChatService:
             fail("error", "client_disconnected")
             raise
         except Exception:
-            log.exception("streamed chat failed")
+            log.error("streamed chat failed")
             fail("error", "internal_error")
             yield {"type": "error", "error": {"code": "internal_error", "message": "An internal error occurred."}}
             return
@@ -220,7 +252,7 @@ class ChatService:
         try:
             self.storage.add_usage(rec)
         except Exception:  # never mask the real outcome of the chat request
-            log.exception("failed to write usage record")
+            log.error("failed to write usage record")
         return {k: rec[k] for k in (
             "model", "input_tokens", "output_tokens", "total_tokens", "latency_ms", "tool_call_count")}
 

@@ -70,6 +70,7 @@ def create_app(
             yield
         finally:
             documents.close()
+            chat.close()
 
     app = FastAPI(title="chotuBot", version=VERSION, docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
     app.state.services = Services(settings, storage, registry, chat, documents)

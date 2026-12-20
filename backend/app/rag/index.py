@@ -34,10 +34,20 @@ class IndexManager:
     def _dir(self, ws: str) -> Path:
         return self.root / ws
 
+    def set_version(self, version: str) -> None:
+        with self._lock:
+            if self.version != version:
+                self.version = version
+                self._cache.clear()
+
     def rebuild(self, ws: str, ids: list[str], vectors: np.ndarray, generation: str | None = None) -> None:
         vectors = np.ascontiguousarray(vectors, dtype=np.float32).reshape(-1, self.dim)
         if len(ids) != len(vectors):
             raise ValueError("ids and vectors differ in length")
+        if len(set(ids)) != len(ids) or not all(isinstance(cid, str) for cid in ids):
+            raise ValueError("chunk ids must be unique strings")
+        if not np.isfinite(vectors).all():
+            raise ValueError("vectors must contain finite values")
         index = faiss.IndexFlatIP(self.dim)
         if len(ids):
             index.add(vectors)
@@ -48,7 +58,8 @@ class IndexManager:
             data = faiss.serialize_index(index).tobytes()
             _atomic_write(d / "index.faiss", data)
             meta = {"index_version": self.version, "embedder": self.embedder_name, "dim": self.dim, "ids": ids,
-                    "generation": generation, "checksum": hashlib.sha256(data).hexdigest()}
+                    "generation": generation, "checksum": hashlib.sha256(data).hexdigest(),
+                    "ids_checksum": hashlib.sha256(json.dumps(ids).encode()).hexdigest()}
             _atomic_write(d / "ids.json", json.dumps(meta).encode())
             self._cache[ws] = (index, list(ids), generation)
 
@@ -63,12 +74,17 @@ class IndexManager:
             if generation is not None and meta.get("generation") != generation:
                 return None
             data = (d / "index.faiss").read_bytes()
-            if meta.get("checksum") and hashlib.sha256(data).hexdigest() != meta["checksum"]:
+            if hashlib.sha256(data).hexdigest() != meta.get("checksum"):
+                return None
+            ids = meta["ids"]
+            if (not isinstance(ids, list) or not all(isinstance(cid, str) for cid in ids)
+                    or len(set(ids)) != len(ids)
+                    or hashlib.sha256(json.dumps(ids).encode()).hexdigest() != meta.get("ids_checksum")):
                 return None
             index = faiss.deserialize_index(np.frombuffer(data, dtype=np.uint8))
-            if index.ntotal != len(meta["ids"]) or index.d != self.dim:
+            if index.ntotal != len(ids) or index.d != self.dim:
                 return None
-            return index, list(meta["ids"]), meta.get("generation")
+            return index, ids, meta.get("generation")
         except Exception:  # missing or corrupt cache files -> caller rebuilds from SQLite
             return None
 

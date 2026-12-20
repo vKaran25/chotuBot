@@ -27,6 +27,11 @@ HASH_MIN_SCORE = 0.20  # test-only embedder; above single-word hash collisions
 MAX_FILE_BYTES = 10 * 1024 * 1024
 MAX_UPLOAD_REQUEST_BYTES = MAX_FILE_BYTES + 512 * 1024  # multipart framing headroom
 MAX_FILENAME_CHARS = 200
+MAX_PDF_PAGES = 300
+MAX_EXTRACTED_CHARACTERS = 2_000_000
+MAX_DOCUMENT_CHUNKS = 5_000
+PDF_PARSER_SECONDS = 30
+PDF_PARSER_MEMORY_BYTES = 512 * 1024 * 1024
 UPLOAD_PATH = "/api/documents"
 
 
@@ -65,7 +70,7 @@ class RagSettings(BaseSettings):
     def index_version(self, tokenizer_id: str = "") -> str:
         if self.chunker == "legacy":
             return INDEX_VERSION
-        config = {"chunker": "structured-v2", "tokens": self.chunk_tokens, "overlap": self.overlap_tokens,
+        config = {"chunker": "structured-v3", "tokens": self.chunk_tokens, "overlap": self.overlap_tokens,
                   "tokenizer": tokenizer_id, "context_tokens": 32, "pages": "separate", "dedup": "identity",
                   "lexical": "fts5-unicode61-underscore-v1"}
         return "v2-" + hashlib.sha256(json.dumps(config, sort_keys=True).encode()).hexdigest()[:16]

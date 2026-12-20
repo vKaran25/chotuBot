@@ -7,6 +7,8 @@ from bisect import bisect_left, bisect_right
 from typing import Protocol
 
 from app.rag.chunking import Chunk, chunk_id
+from app.rag.config import MAX_DOCUMENT_CHUNKS
+from app.rag.errors import DocumentError
 from app.rag.extract import Extracted
 
 
@@ -91,10 +93,13 @@ def token_windows(text: str, tokenizer: Tokenizer, size: int, overlap: int) -> l
         else:
             limit = all_tokens[first + size - 1][1]
             floor = all_tokens[first + max(0, size // 2 - 1)][1]
+            progress = spans[-1][1] if spans else start
+            while progress < len(text) and text[progress].isspace():
+                progress += 1
             # A fitting block boundary wins over a sentence boundary inside a code/table/list block.
-            choices = blocks[bisect_right(blocks, start):bisect_right(blocks, limit)]
+            choices = blocks[bisect_right(blocks, max(start, progress)):bisect_right(blocks, limit)]
             if not choices:
-                choices = soft[bisect_left(soft, floor):bisect_right(soft, limit)]
+                choices = soft[bisect_left(soft, max(floor, progress + 1)):bisect_right(soft, limit)]
             end = max(choices) if choices else limit
             # A small final tail is balanced rather than emitted as a near-empty chunk.
             remaining = len(all_tokens) - bisect_left(token_starts, end)
@@ -108,6 +113,10 @@ def token_windows(text: str, tokenizer: Tokenizer, size: int, overlap: int) -> l
             end -= 1
         if end <= start:
             raise ValueError("tokenizer could not produce a bounded nonempty span")
+        if spans and end <= spans[-1][1]:
+            # Substring retokenization/tail balancing may consume the overlap budget.
+            start = spans[-1][1]
+            continue
         spans.append((start, end))
         if end >= last_nonspace:
             break
@@ -132,6 +141,9 @@ def structured_chunks(document_id: str, doc: Extracted, tokenizer: Tokenizer, ve
         budget = size - len(tokenizer.spans(context + "\n")) if context else size
         effective_overlap = min(overlap, max(0, budget // 2 - 1))
         for start, end in token_windows(section.text, tokenizer, budget, effective_overlap):
+            if len(result) >= MAX_DOCUMENT_CHUNKS:
+                raise DocumentError(413, "document_limit_exceeded",
+                                    f"The document exceeds {MAX_DOCUMENT_CHUNKS:,} chunks.")
             text = section.text[start:end]
             # Count the combined embedding input, not independent token counts.
             while len(tokenizer.spans(f"{context}\n{text}" if context else text)) > size and context:

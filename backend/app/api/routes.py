@@ -55,6 +55,15 @@ def list_sessions(request: Request) -> dict[str, Any]:
     return {"sessions": _svc(request).storage.list_sessions()}
 
 
+@router.get("/requests/{request_id}")
+def saved_request(request_id: str, request: Request) -> dict[str, Any]:
+    result = _svc(request).storage.saved_request(request_id) if _SID.fullmatch(request_id) else None
+    if result is None:
+        raise ChatError(404, "request_not_saved", "No committed exchange is visible for this request.")
+    citations = _svc(request).documents.store.session_citations(result["session_id"])
+    return {**result, "citations": citations.get(request_id, [])}
+
+
 @router.post("/sessions", status_code=201)
 def create_session(body: CreateSessionRequest, request: Request) -> dict[str, Any]:
     return _svc(request).storage.create_session(body.title or "New conversation")
@@ -70,7 +79,7 @@ def get_session(session_id: str, request: Request) -> dict[str, Any]:
 
 @router.delete("/sessions/{session_id}", status_code=204)
 def delete_session(session_id: str, request: Request) -> Response:
-    if not (_SID.match(session_id) and _svc(request).storage.delete_session(session_id)):
+    if not (_SID.match(session_id) and _svc(request).documents.delete_session(session_id)):
         raise ChatError(404, "session_not_found", "No such conversation.")
     return Response(status_code=204)
 
