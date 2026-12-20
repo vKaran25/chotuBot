@@ -11,6 +11,7 @@ data/
 __pycache__/
 *.pyc
 .pytest_cache/
+.p3-work/
 *.egg-info/
 
 # node

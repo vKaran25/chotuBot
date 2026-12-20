@@ -1,5 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import userEvent from "@testing-library/user-event";
 import MessageBody from "./MessageBody";
 import type { Citation } from "../types";
 
@@ -45,5 +46,21 @@ describe("Reply sources", () => {
     ]} />);
 
     expect(screen.getByRole("list", { name: "Sources" })).toHaveTextContent("Source deleted");
+  });
+
+  it("loads source text only after explicit expansion and shows its actual page", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({
+      ...PDF, request_id: "r", session_id: "s", text: "Literal arr[0] and matrix[1][2].",
+    }), { status: 200 })));
+    try {
+      render(<MessageBody text="A fact [1]." citations={[PDF]} />);
+      expect(fetch).not.toHaveBeenCalled();
+      await userEvent.setup().click(screen.getByText("orion-handbook.pdf"));
+      expect(await screen.findByText("Page 1")).toBeInTheDocument();
+      expect(screen.getByText("Literal arr[0] and matrix[1][2].").tagName).toBe("PRE");
+      expect(fetch).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

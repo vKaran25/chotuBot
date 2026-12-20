@@ -16,10 +16,22 @@ from unittest.mock import patch
 
 from evals.framework import CONTRACT, canonical_sha, load_contract, quantiles, read_json, sha
 from evals.run_rag import ROOT, AppResponseError, collect_case, repository_file, require, response_json, save_report
+from evals.retrieval_depth import collect_extra_depth
 
 
 def code_fingerprint(paths):
     return canonical_sha({p.relative_to(ROOT).as_posix(): sha(p) for p in sorted(paths)})
+
+
+def retrieval_identity(service, rag):
+    service._prepare_tokenizer()  # load identity only; do not migrate a workspace before resume validation
+    return {"settings": rag.model_dump(mode="json", exclude={"rag_dir", "models_cache_dir"}),
+            "index_version": service.index_version, "embedder": service.embedder.name,
+            "tokenizer": getattr(service._tokenizer, "identity", None)}
+
+
+def require_resume_identity(recorded, current):
+    require(recorded == current, "Resume retrieval, labels, corpus, code or environment changed.")
 
 
 class Resources:
@@ -61,8 +73,12 @@ def capture_one(client, services, case, report):
              "retrieval_seconds": None, "fallback": None,
              "index_cached_before": report["workspace_id"] in docs.indexes._cache}
     retrieve, turn, add_usage = docs.retriever.retrieve, docs._turn, services.storage.add_usage
+    search_calls = []
+    trace["searches"] = []
 
     def recorded_retrieve(*args, **kwargs):
+        captured_generation = docs.store.generation(args[0])
+        search_calls.append((args, kwargs, captured_generation))
         started = monotonic()
         try:
             hits = retrieve(*args, **kwargs)
@@ -73,6 +89,11 @@ def capture_one(client, services, case, report):
         # Other retrievers' scores are not cosine merely because Hit has a score field.
         trace["score_type"] = ("cosine_similarity" if type(docs.retriever).__name__ == "FaissRetriever"
                                else "retriever_specific")
+        if hasattr(docs.retriever, "diagnostics"):
+            trace["retrieval_diagnostics"] = docs.retriever.diagnostics()
+        trace["searches"].append({"ranked_hits": list(trace["ranked_hits"]),
+                                  "diagnostics": trace.get("retrieval_diagnostics", {}),
+                                  "seconds": trace["retrieval_seconds"], "generation": captured_generation})
         return hits
 
     def recorded_turn(*args, **kwargs):
@@ -124,6 +145,34 @@ def capture_one(client, services, case, report):
             if isinstance(exc, AppResponseError):
                 result.update(http_status=exc.status, error_code=exc.code)
         trace["resources"] = [r.result for r in resource_samples]
+    if len(search_calls) > 1:
+        trace["ranked_hits"] = []
+        trace["ranked_hits_status"] = "unavailable_as_single_ranking; see per-search lists"
+    if search_calls and result.get("status") != "error":
+        extra_queries = []
+        for args, kwargs, captured_generation in search_calls:
+            started = monotonic()
+            try:
+                with docs._mutate:
+                    before = docs.store.generation(args[0])
+                    extra = collect_extra_depth(retrieve, args, kwargs)
+                    after = docs.store.generation(args[0])
+                extra_queries.append({
+                    "status": "available" if before == after == captured_generation else "unavailable",
+                    "requested_depth": 10,
+                    "hits": [hit_record(h, report["document_ids"], i) for i, h in enumerate(extra, 1)]
+                            if before == after == captured_generation else [],
+                    "generation": before, "seconds": monotonic() - started,
+                    "diagnostics": getattr(docs.retriever, "diagnostics", lambda: {})(),
+                })
+            except Exception as exc:
+                extra_queries.append({"status": "unavailable", "requested_depth": 10,
+                                      "error": type(exc).__name__, "seconds": monotonic() - started})
+        trace["evaluation_depth"] = {
+            "status": "available" if all(row["status"] == "available" for row in extra_queries) else "unavailable",
+            "requested_depth": 10, "subqueries": extra_queries,
+            "scope": "separate local reads after response; excluded from generation/response resource samples",
+        }
     result["trace"] = trace
     return result
 
@@ -146,24 +195,42 @@ def capture(args, gate=None):
                         CHOTU_DEFAULT_MODEL=contract["generator_model"], CHOTU_LANGSMITH_ENABLED=False)
     require(not args.live or settings.key_configured,
             "Configure NVIDIA_API_KEY locally in .env; never paste it into chat.")
-    rag = RagSettings(CHOTU_RAG_DIR=state / "rag", CHOTU_EMBEDDER="fastembed" if args.live else "hash")
+    rag = RagSettings(CHOTU_RAG_DIR=state / "rag", CHOTU_EMBEDDER="fastembed" if args.live else "hash",
+                      CHOTU_CHUNKER="legacy" if args.phase == "p2" else "structured",
+                      CHOTU_RETRIEVAL_STRATEGY="dense" if args.phase == "p2" else "hybrid_rerank",
+                      CHOTU_BGE_QUERY_INSTRUCTION=False,
+                      **({"CHOTU_SUPPORT_POLICY": "cutoff"} if args.phase == "p2" else {}))
     app = create_app(settings, rag_settings=rag, callbacks=[])
     services = app.state.services
+    require(services.chat.effective_model() == contract["generator_model"],
+            "Stored/allowed generator selection differs from the frozen contract.")
     application_sha = code_fingerprint((ROOT / "backend/app").rglob("*.py"))
-    capture_sha = code_fingerprint([ROOT / "evals" / name for name in
-                                    ("capture.py", "nim_judge.py", "framework.py", "run_rag.py")])
+    capture_files = [ROOT / "evals" / name for name in
+                     ("capture.py", "retrieval_depth.py", "nim_judge.py", "framework.py", "run_rag.py",
+                      "retrieval_eval.py", "deepeval_eval.py")]
+    capture_sha = code_fingerprint([*capture_files, *(ROOT / "evals/metrics").glob("*.py")])
     generator_files = [*(ROOT / "backend/app/agent").rglob("*.py"),
                        *(ROOT / "backend/app/models").rglob("*.py"),
                        *(ROOT / "backend/app/tools").rglob("*.py"), ROOT / "backend/app/rag/answer.py"]
     generator = {"model": contract["generator_model"], "code_sha256": code_fingerprint(generator_files),
-                 "temperature": 0, "max_tool_rounds": settings.max_tool_rounds,
+                  "temperature": 0, "max_tool_rounds": settings.max_tool_rounds,
+                  "history_message_limit": settings.history_message_limit,
+                  "allowed_models": [model.model_dump(mode="json") for model in services.chat._models],
                  "dependencies": {p: importlib.metadata.version(p) for p in
                                   ("langchain-core", "langgraph", "langchain-nvidia-ai-endpoints")}}
     runtime_dependencies = {p: importlib.metadata.version(p) for p in
-                            ("deepeval", "fastembed", "faiss-cpu", "langchain-nvidia-ai-endpoints",
-                             "numpy", "pypdf")}
+                            ("fastembed", "faiss-cpu", "langchain-nvidia-ai-endpoints", "tokenizers",
+                              "numpy", "pypdf")}
+    effective_retrieval = retrieval_identity(services.documents, rag)
+    resume_identity = {
+        "retrieval": effective_retrieval, "application": application_sha, "capture": capture_sha,
+        "generator": canonical_sha(generator), "contract": sha(CONTRACT), "cases": canonical_sha(cases),
+        "corpus": canonical_sha(sources), "python": sys.version, "platform": platform.platform(),
+        "dependencies": runtime_dependencies, "selected_ids": selected, "phase": args.phase, "live": args.live,
+    }
     if args.resume:
         report = read_json(args.out)
+        require_resume_identity(report.get("resume_identity"), resume_identity)
         require(report["state"] != "completed", "Completed capture is immutable; choose a new report for retries.")
         require(report["contract_sha256"] == sha(CONTRACT) and report["application_sha256"] == application_sha
                 and report["capture_fingerprint"] == capture_sha
@@ -177,9 +244,10 @@ def capture(args, gate=None):
                 "Resume workspace/source hashes changed.")
     else:
         state.mkdir(parents=True, exist_ok=True)
-        report = {"format": "rag-instrumented-v1", "phase": args.phase, "live": args.live,
+        report = {"format": "rag-instrumented-v1", "capture_schema_revision": 2, "phase": args.phase, "live": args.live,
                   "created_at": datetime.now(timezone.utc).isoformat(),
-                  "contract_sha256": sha(CONTRACT), "application_sha256": application_sha,
+                   "contract_sha256": sha(CONTRACT), "application_sha256": application_sha,
+                   "resume_identity": resume_identity,
                   "application_commit": subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT,
                                                        capture_output=True, text=True, check=True).stdout.strip(),
                   "capture_fingerprint": capture_sha,
@@ -191,9 +259,18 @@ def capture(args, gate=None):
                                      "retry_statuses": [429, 503], "max_provider_attempts": 4,
                                      "ambiguous_transport_retry": False,
                                      "scope": "This evaluator only; other apps sharing the key must stay idle."},
-                  "retrieval_config": {"embedder": services.documents.embedder.name,
-                                       "chunk_size": CHUNK_SIZE, "chunk_overlap": CHUNK_OVERLAP,
-                                       "top_k": TOP_K, "min_score": services.documents.retriever.min_score},
+                   "retrieval_config": {"embedder": services.documents.embedder.name,
+                                        "chunk_size": CHUNK_SIZE if rag.chunker == "legacy" else None,
+                                        "chunk_overlap": CHUNK_OVERLAP if rag.chunker == "legacy" else None,
+                                        "chunker": rag.chunker, "index_version": services.documents.index_version,
+                                        "chunk_tokens": rag.chunk_tokens if rag.chunker == "structured" else None,
+                                        "overlap_tokens": rag.overlap_tokens if rag.chunker == "structured" else None,
+                                        "strategy": rag.retrieval_strategy, "fusion": rag.fusion,
+                                        "settings": rag.model_dump(mode="json", exclude={"rag_dir", "models_cache_dir"}),
+                                        "reranker_model": rag.reranker_model if services.documents.reranker else None,
+                                        "top_k": TOP_K,
+                                        "min_score": (services.documents.retriever.min_score
+                                                      if rag.retrieval_strategy in {"dense", "lexical"} else None)},
                   "environment": {"python": sys.version, "platform": platform.platform(),
                                   "cpu": platform.processor(), "logical_cpus": psutil.cpu_count(),
                                   "ram_bytes": psutil.virtual_memory().total,

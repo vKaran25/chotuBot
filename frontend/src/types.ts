@@ -42,7 +42,7 @@ export interface ChatResponse {
   request_id: string;
   message: { role: "assistant"; content: string };
   tool_activity: ToolActivity[];
-  usage: RequestUsage;
+  usage: RequestUsage | null;
 }
 
 export interface ModelOption {
@@ -83,11 +83,13 @@ export interface Workspace {
   created_at: string;
   document_count: number;
   sharing: { allowed: boolean; updated_at: string | null };
+  owner_session_id?: string;
 }
 
 export interface WorkspaceList {
   workspaces: Workspace[];
   consent_required: boolean;
+  pending_cleanup?: number;
 }
 
 export interface DocumentInfo {
@@ -102,6 +104,14 @@ export interface DocumentInfo {
   index_version: string;
   created_at: string;
   updated_at: string;
+  extraction?: {
+    total_pages: number;
+    text_pages: number;
+    no_text_page_ranges: [number, number][];
+    failed_page_ranges: [number, number][];
+    warnings: string[];
+    limitations: string;
+  } | null;
 }
 
 export interface CitationLocation {

@@ -26,7 +26,7 @@ def find_model(settings: Settings, model_id: str) -> ModelInfo:
     raise ModelNotAllowed(model_id)
 
 
-def build_chat_model(settings: Settings, model_id: str) -> BaseChatModel:
+def build_chat_model(settings: Settings, model_id: str, *, document_budget: bool = False) -> BaseChatModel:
     """Returns a chat model. Raises MissingApiKey before any network call when no key is set."""
     if settings.provider == "demo":
         return DemoChatModel()
@@ -35,10 +35,13 @@ def build_chat_model(settings: Settings, model_id: str) -> BaseChatModel:
     find_model(settings, model_id)
 
     from langchain_nvidia_ai_endpoints import ChatNVIDIA
+    from app.agent.budget import DOCUMENT_CALL_SECONDS, DOCUMENT_OUTPUT_TOKENS
 
     return ChatNVIDIA(
         model=model_id,
         api_key=settings.nvidia_api_key.get_secret_value(),
         temperature=0,
         usage_telemetry_enabled=False,  # send nothing to NVIDIA beyond the inference request itself
+        **({"max_completion_tokens": DOCUMENT_OUTPUT_TOKENS, "timeout": DOCUMENT_CALL_SECONDS}
+           if document_budget else {}),
     )

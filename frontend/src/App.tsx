@@ -6,32 +6,68 @@ import ConfirmDialog from "./components/ConfirmDialog";
 import SettingsPanel from "./components/SettingsPanel";
 import Sidebar from "./components/Sidebar";
 import ToolActivityList from "./components/ToolActivityList";
-import type { AppSettings, ChatMessage, Citation, SessionSummary, UsageSummary, Workspace } from "./types";
+import type { AppSettings, ChatMessage, Citation, DocumentInfo, SessionSummary, UsageSummary, Workspace } from "./types";
 
 interface UiError {
   code: string;
   message: string;
 }
 
+interface ConversationUi {
+  input: string;
+  pending: boolean;
+  error: UiError | null;
+  streamText: string;
+  fileError: string | null;
+  uploading: boolean;
+}
+const EMPTY_UI: ConversationUi = { input: "", pending: false, error: null, streamText: "", fileError: null, uploading: false };
+
 const toUiError = (e: unknown): UiError =>
   e instanceof ApiError ? { code: e.code, message: e.message } : { code: "unknown", message: "Something went wrong." };
 
 // Phase 2: files belong to one chat. Each chat with files uses its own workspace (docs/specs/document-chat.md, Web UI).
 const chatWorkspaceName = (sessionId: string) => `chat:${sessionId}`;
+const attachment = (doc: DocumentInfo): AttachedFile => {
+  const coverage = doc.extraction;
+  const ranges = (items: [number, number][]) =>
+    items.slice(0, 10).map(([first, last]) => first === last ? String(first) : `${first}–${last}`).join(", ")
+    + (items.length > 10 ? ", …" : "");
+  return { key: doc.id, name: doc.filename, addedAt: doc.created_at,
+    coverage: doc.file_type !== "pdf" ? undefined : !coverage ? "PDF text coverage unknown" :
+      `Text: ${coverage.text_pages}/${coverage.total_pages} pages`
+      + (coverage.no_text_page_ranges.length ? `; no text: ${ranges(coverage.no_text_page_ranges)}` : "")
+      + (coverage.failed_page_ranges.length ? `; extraction failed: ${ranges(coverage.failed_page_ranges)}` : ""),
+  };
+};
 
 async function findChatWorkspace(sessionId: string): Promise<Workspace | null> {
   const list = await api.listWorkspaces();
-  if (!Array.isArray(list?.workspaces)) return null;
-  return list.workspaces.find((w) => w.name === chatWorkspaceName(sessionId)) ?? null;
+  if (!Array.isArray(list?.workspaces)) throw new ApiError(502, "invalid_workspace_response", "Cannot resolve attached files.");
+  return list.workspaces.find((w) => w.owner_session_id === sessionId)
+    ?? list.workspaces.find((w) => !w.owner_session_id && w.name === chatWorkspaceName(sessionId)) ?? null;
 }
 
 export default function App() {
   const [sessions, setSessions] = useState<SessionSummary[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [input, setInput] = useState("");
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<UiError | null>(null);
+  const [draftKey, setDraftKey] = useState(0);
+  const [uiByChat, setUiByChat] = useState<Record<string, ConversationUi>>({});
+  const [appError, setAppError] = useState<UiError | null>(null);
+  const uiKey = activeId ?? `new:${draftKey}`;
+  const { input, pending, error, streamText, fileError, uploading } = uiByChat[uiKey] ?? EMPTY_UI;
+  const updateUi = (patch: Partial<ConversationUi>) =>
+    setUiByChat((all) => ({ ...all, [uiKey]: { ...(all[uiKey] ?? EMPTY_UI), ...patch } }));
+  const setInput = (value: string | ((current: string) => string)) =>
+    setUiByChat((all) => {
+      const current = all[uiKey] ?? EMPTY_UI;
+      return { ...all, [uiKey]: { ...current, input: typeof value === "function" ? value(current.input) : value } };
+    });
+  const setPending = (value: boolean) => updateUi({ pending: value });
+  const setError = (value: UiError | null) => updateUi({ error: value });
+  const setStreamText = (value: string) => updateUi({ streamText: value });
+  const setFileError = (value: string | null) => updateUi({ fileError: value });
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settings, setSettings] = useState<AppSettings | null>(null);
@@ -39,12 +75,14 @@ export default function App() {
   const [pendingDelete, setPendingDelete] = useState<SessionSummary | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
-  const [streamText, setStreamText] = useState("");
-  // Phase 2: documents. Every Phase 2 fetch fails silently so Phase 1 chat is never disturbed by it.
+  // A known older server may omit documents; a failed lookup must not silently drop attachments.
   const [docsAvailable, setDocsAvailable] = useState(false);
   const [chatWs, setChatWs] = useState<string | null>(null);
   const [files, setFiles] = useState<AttachedFile[]>([]);
-  const [fileError, setFileError] = useState<string | null>(null);
+  const [fileState, setFileState] = useState<"ready" | "resolving" | "failed">("ready");
+  const [sharingAllowed, setSharingAllowed] = useState(false);
+  const [sharingBusy, setSharingBusy] = useState(false);
+  const [cleanupPending, setCleanupPending] = useState(0);
   const [citations, setCitations] = useState<Record<string, Citation[]>>({});
   const loadToken = useRef(0); // ignores responses for a conversation the user already left
   const shownChat = useRef<string | null>(null); // chat whose files are on screen
@@ -75,7 +113,7 @@ export default function App() {
     try {
       setSessions(await api.listSessions());
     } catch (e) {
-      setError(toUiError(e));
+      setAppError(toUiError(e));
     }
   }, []);
 
@@ -89,6 +127,7 @@ export default function App() {
     try {
       const list = await api.listWorkspaces();
       setDocsAvailable(Array.isArray(list?.workspaces)); // older backend or unexpected reply: no + button
+      setCleanupPending(list.pending_cleanup ?? 0);
     } catch {
       /* documents are optional; chat keeps working */
     }
@@ -104,14 +143,27 @@ export default function App() {
   };
 
   const loadChatFiles = async (sessionId: string, token: number) => {
+    setFileState("resolving");
+    setUiByChat((all) => ({ ...all, [sessionId]: { ...(all[sessionId] ?? EMPTY_UI), fileError: null } }));
     try {
       const ws = await findChatWorkspace(sessionId);
       const docs = ws ? await api.listDocuments(ws.id) : [];
       if (token !== loadToken.current) return;
       setChatWs(ws?.id ?? null);
-      setFiles(docs.map((d) => ({ key: d.id, name: d.filename, addedAt: d.created_at })));
-    } catch {
-      /* files are optional */
+      setSharingAllowed(ws?.sharing.allowed ?? false);
+      setFiles(docs.map(attachment));
+      setFileState("ready");
+    } catch (e) {
+      if (token !== loadToken.current) return;
+      if (e instanceof ApiError && e.status === 404) {
+        setDocsAvailable(false); // compatibility with a Phase 1-only server
+        setFileState("ready");
+      } else {
+        setFileState("failed");
+        setUiByChat((all) => ({ ...all, [sessionId]: {
+          ...(all[sessionId] ?? EMPTY_UI), fileError: `Could not resolve attached files: ${toUiError(e).message}`,
+        } }));
+      }
     }
   };
 
@@ -129,32 +181,43 @@ export default function App() {
   const clearChatFiles = () => {
     setChatWs(null);
     setFiles([]);
-    setFileError(null);
+    setSharingAllowed(false);
+    setSharingBusy(false);
+    setFileState("ready");
   };
 
   const selectSession = async (id: string) => {
     const token = ++loadToken.current;
     setSidebarOpen(false);
+    setAppError(null);
     setError(null);
+    setActiveId(id);
+    setMessages([]);
+    shownChat.current = id;
+    clearChatFiles();
+    const attachments = loadChatFiles(id, token);
     try {
       const detail = await api.getSession(id);
       if (token !== loadToken.current) return;
       setActiveId(id);
       setMessages(detail.messages);
       shownChat.current = id;
-      clearChatFiles();
       void loadCitations(id, token);
-      void loadChatFiles(id, token);
+      await attachments;
     } catch (e) {
-      if (token === loadToken.current) setError(toUiError(e));
+      if (token === loadToken.current) setUiByChat((all) => ({
+        ...all, [id]: { ...(all[id] ?? EMPTY_UI), error: toUiError(e) },
+      }));
     }
   };
 
   const newChat = () => {
     loadToken.current++;
     setActiveId(null);
+    setDraftKey((key) => key + 1);
     setMessages([]);
     setError(null);
+    setAppError(null);
     setSidebarOpen(false);
     shownChat.current = null;
     clearChatFiles();
@@ -162,9 +225,10 @@ export default function App() {
 
   const send = async () => {
     const text = input.trim();
-    if (!text || pending) return;
+    if (!text || pending || uploading || fileState !== "ready" || files.some((file) => file.uploading)) return;
     const token = ++loadToken.current;
     const sentIn = activeId;
+    const here = () => sentIn ? shownChat.current === sentIn : token === loadToken.current;
     // A chat with files answers from them; a chat without files is plain Phase 1 chat.
     const documents = chatWs && files.some((f) => !f.uploading) ? { workspaceId: chatWs } : undefined;
     setError(null);
@@ -180,13 +244,19 @@ export default function App() {
     try {
       res = await api.chat(text, sentIn, documents, (soFar) => {
         streamed = streamed || soFar.length > 0;
-        if (token === loadToken.current) setStreamText(soFar);
+        setStreamText(soFar);
       });
     } catch (e) {
       setPending(false);
       setStreamText("");
       void refreshSettingsAndUsage();
-      if (token !== loadToken.current) return;
+      if (!here()) return;
+      if (e instanceof ApiError && e.code === "completion_unknown") {
+        // Keep the provisional question, not a ready-to-resend draft, until history confirms the outcome.
+        setError(toUiError(e));
+        void refreshSessions();
+        return;
+      }
       // Failed requests are not saved server-side, so roll back the optimistic message and restore the
       // draft (only if the owner has not typed something new meanwhile).
       setMessages((m) => m.slice(0, -1));
@@ -201,7 +271,7 @@ export default function App() {
     void refreshSessions();
     const cited = res.citations;
     if (cited?.length) setCitations((c) => ({ ...c, [res.request_id]: cited }));
-    if (token !== loadToken.current) return; // user switched conversations meanwhile; it is saved and listed
+    if (!here()) return; // user switched conversations meanwhile; it is saved and listed
     if (streamed) {
       // Keep the streamed answer on screen (as the final, cleaned-up text) until the saved chat reloads.
       const final = res;
@@ -212,78 +282,119 @@ export default function App() {
     shownChat.current = res.session_id;
     try {
       const detail = await api.getSession(res.session_id);
-      if (token === loadToken.current) setMessages(detail.messages);
+      if (here()) setMessages(detail.messages);
     } catch (e) {
-      if (token === loadToken.current) {
+      if (here()) {
         const u = toUiError(e);
-        setError({ code: u.code, message: `Your message was sent and saved, but reloading it failed: ${u.message} Reopen it from the sidebar.` });
+        setUiByChat((all) => ({ ...all, [res.session_id]: { ...(all[res.session_id] ?? EMPTY_UI),
+          error: { code: u.code, message: `Your message was sent and saved, but reloading it failed: ${u.message} Reopen it from the sidebar.` },
+        } }));
       }
     }
   };
 
-  // + button: add files to this chat (creating the chat first if it is new). Adding a file is the owner's consent
-  // to share this chat's matching excerpts with the model (owner decision 2026-11-19).
+  // Upload grants local indexing only. Cloud disclosure requires the separate explicit control below.
   const addFiles = async (chosen: File[]) => {
+    if (fileState !== "ready" || uploading) return;
+    const token = loadToken.current;
     setFileError(null);
+    setFileState("resolving");
+    updateUi({ uploading: true, fileError: null });
     let sid = activeId;
     let ws = chatWs;
+    const finishUpload = () => setUiByChat((all) => {
+      const next = { ...all, [uiKey]: { ...(all[uiKey] ?? EMPTY_UI), uploading: false } };
+      if (sid) next[sid] = { ...(next[sid] ?? EMPTY_UI), uploading: false };
+      return next;
+    });
+    const fileFailure = (message: string) => setUiByChat((all) => {
+      const key = sid ?? uiKey;
+      return { ...all, [key]: { ...(all[key] ?? EMPTY_UI), fileError: message } };
+    });
     try {
       if (!sid) {
         sid = (await api.createSession()).id;
+        if (token !== loadToken.current) {
+          void refreshSessions();
+          finishUpload();
+          return;
+        }
         loadToken.current++;
         setActiveId(sid);
         shownChat.current = sid;
+        setUiByChat((all) => ({ ...all, [sid!]: { ...(all[sid!] ?? EMPTY_UI), uploading: true } }));
         void refreshSessions();
       }
       if (!ws) {
-        ws = (await findChatWorkspace(sid))?.id ?? (await api.createWorkspace(chatWorkspaceName(sid))).id;
-        await api.setConsent(ws, true);
-        if (shownChat.current === sid) setChatWs(ws);
+        const scope = await findChatWorkspace(sid) ?? await api.createWorkspace(chatWorkspaceName(sid), sid);
+        ws = scope.id;
+        if (shownChat.current === sid) {
+          setChatWs(ws);
+          setSharingAllowed(scope.sharing.allowed);
+        }
       }
     } catch (e) {
-      setFileError(toUiError(e).message);
+      if (token === loadToken.current || shownChat.current === sid) {
+        setFileState("failed");
+        fileFailure(toUiError(e).message);
+      }
+      finishUpload();
       return;
     }
+    const failures: string[] = [];
     for (const [i, file] of chosen.entries()) {
       const key = `adding-${Date.now()}-${i}`;
       const here = () => shownChat.current === sid;
       if (here()) setFiles((f) => [...f, { key, name: file.name, uploading: true }]);
       try {
         const d = await api.uploadDocument(ws, file);
-        if (here()) setFiles((f) => f.map((x) => (x.key === key ? { key: d.id, name: d.filename, addedAt: d.created_at } : x)));
+        if (here()) setFiles((f) => {
+          const added = attachment(d);
+          return f.some((x) => x.key === key) ? f.map((x) => x.key === key ? added : x)
+            : f.some((x) => x.key === d.id) ? f : [...f, added];
+        });
       } catch (e) {
         if (here()) {
           setFiles((f) => f.filter((x) => x.key !== key));
-          setFileError(`${file.name}: ${toUiError(e).message}`);
+          failures.push(`${file.name}: ${toUiError(e).message}`);
+          fileFailure(failures.join("; "));
         }
       }
+    }
+    if (shownChat.current === sid) setFileState("ready");
+    finishUpload();
+  };
+
+  const toggleSharing = async () => {
+    if (!chatWs || sharingBusy) return;
+    const sid = shownChat.current;
+    const workspaceId = chatWs;
+    setSharingBusy(true);
+    setFileError(null);
+    try {
+      const scope = await api.setConsent(workspaceId, !sharingAllowed);
+      if (shownChat.current === sid) setSharingAllowed(scope.sharing.allowed);
+    } catch (e) {
+      setFileError(toUiError(e).message);
+    } finally {
+      if (shownChat.current === sid) setSharingBusy(false);
     }
   };
 
   const removeFile = async (key: string) => {
     if (!chatWs) return;
+    const sid = shownChat.current;
     setFileError(null);
     try {
       await api.deleteDocument(chatWs, key);
     } catch (e) {
       if (!(e instanceof ApiError && e.status === 404)) {
-        setFileError(toUiError(e).message);
+        if (shownChat.current === sid) setFileError(toUiError(e).message);
         return;
       }
     }
-    setFiles((f) => f.filter((x) => x.key !== key));
-  };
-
-  // Deleting a chat also deletes the files added to it.
-  const deleteChatFiles = async (sessionId: string) => {
-    try {
-      const ws = sessionId === activeId && chatWs ? chatWs : (await findChatWorkspace(sessionId))?.id;
-      if (!ws) return;
-      const docs = await api.listDocuments(ws);
-      await Promise.all(docs.map((d) => api.deleteDocument(ws, d.id).catch(() => undefined)));
-    } catch {
-      /* best effort */
-    }
+    if (shownChat.current === sid) setFiles((f) => f.filter((x) => x.key !== key));
+    void checkDocuments();
   };
 
   const confirmDelete = async () => {
@@ -301,13 +412,13 @@ export default function App() {
         return;
       }
     }
-    if (docsAvailable) await deleteChatFiles(target.id);
     if (target.id === activeId) newChat();
     setSessions((list) => list.filter((s) => s.id !== target.id));
     setPendingDelete(null);
     setDeleting(false);
     void refreshSessions();
     void refreshSettingsAndUsage();
+    void checkDocuments();
   };
 
   const cancelDelete = () => {
@@ -427,10 +538,28 @@ export default function App() {
               {error.message} <span className="muted">({error.code})</span>
             </p>
           )}
+          {appError && <p className="error" role="alert">{appError.message}</p>}
+          {cleanupPending > 0 && <p className="notice" role="status">
+            {cleanupPending} local file cleanup operation(s) pending. Restart retries cleanup; deleted sources are not searchable.
+          </p>}
+          {chatWs && files.some((file) => !file.uploading) && (
+            <div className="notice">
+              <span>{sharingAllowed ? "Cloud sharing allowed for this file space." : "Indexed locally. Cloud sharing is off."}</span>{" "}
+              <button type="button" disabled={sharingBusy} onClick={() => void toggleSharing()}>
+                {sharingBusy ? "Updating sharing…" : sharingAllowed ? "Revoke sharing" : "Allow sharing"}
+              </button>
+            </div>
+          )}
+          {uploading ? <p className="notice" role="status">Adding and indexing files locally…</p>
+            : fileState === "resolving" && <p className="notice" role="status">Resolving attached files…</p>}
+          {fileState === "failed" && activeId && (
+            <button type="button" onClick={() => void loadChatFiles(activeId, loadToken.current)}>Retry file lookup</button>
+          )}
 
           <Composer
             value={input}
             pending={pending}
+            blocked={fileState !== "ready" || uploading}
             onChange={setInput}
             onSend={() => void send()}
             files={draftFiles}

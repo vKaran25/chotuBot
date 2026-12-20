@@ -7,11 +7,13 @@ export interface AttachedFile {
   name: string;
   addedAt?: string;
   uploading?: boolean;
+  coverage?: string;
 }
 
 interface Props {
   value: string;
   pending: boolean;
+  blocked?: boolean;
   onChange: (v: string) => void;
   onSend: () => void;
   /** Phase 2: files attached to this chat. The + button is hidden when `onAddFiles` is not provided. */
@@ -46,6 +48,7 @@ export function AttachmentList({ files, onRemoveFile }: Pick<Props, "files" | "o
           <span className="attachment-name" title={f.name}>
             {f.name}
           </span>
+          {f.coverage && <span className="attachment-state" title={f.coverage}>{f.coverage}</span>}
           {f.uploading ? (
             <span className="attachment-state">Adding…</span>
           ) : (
@@ -61,11 +64,11 @@ export function AttachmentList({ files, onRemoveFile }: Pick<Props, "files" | "o
   );
 }
 
-export default function Composer({ value, pending, onChange, onSend, files = [], onAddFiles, onRemoveFile }: Props) {
+export default function Composer({ value, pending, blocked = false, onChange, onSend, files = [], onAddFiles, onRemoveFile }: Props) {
   const id = useId();
   const fileRef = useRef<HTMLInputElement>(null);
   const uploading = files.some((f) => f.uploading);
-  const canSend = value.trim().length > 0 && !pending && !uploading;
+  const canSend = value.trim().length > 0 && !pending && !uploading && !blocked;
   return (
     <form
       className="composer"
@@ -102,6 +105,7 @@ export default function Composer({ value, pending, onChange, onSend, files = [],
               className="icon-btn"
               aria-label="Add files"
               title="Add files (PDF, Markdown or text, up to 10 MB)"
+              disabled={blocked || uploading}
               onClick={() => fileRef.current?.click()}
             >
               <PlusIcon />

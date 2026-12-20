@@ -37,6 +37,30 @@ describe("MessageBody", () => {
     expect(good).toHaveAttribute("target", "_blank");
     expect(good.getAttribute("rel")).toContain("noopener");
   });
+
+  it("keeps numeric code and math literals while rendering saved citation sources", () => {
+    const citations = [{ id: "c", n: 1, workspace_id: "default", document_id: "d", filename: "notes.txt",
+      location: { line_start: 1, line_end: 1 }, status: "ok" as const }];
+    const { container } = render(<MessageBody citations={citations}
+      text={"```python\narr[0] = matrix[1][2]\n```\n\n`array[1]` and $x[1]$.\n\nLiteral arr[1][2]. A supported fact [1]."} />);
+    expect(container.querySelector("pre code")?.textContent).toContain("arr[0] = matrix[1][2]");
+    expect(screen.getByText("array[1]").tagName).toBe("CODE");
+    expect(container.textContent).toContain("$x[1]$");
+    expect(container.textContent).toContain("arr[1][2]");
+    expect(container.textContent).toContain("A supported fact.");
+    expect(screen.getByRole("list", { name: "Sources" })).toHaveTextContent("notes.txt");
+  });
+
+  it("preserves escaped bracket literals and never loads remote markdown images", () => {
+    const citations = [{ id: "c", n: 1, workspace_id: "default", document_id: "d", filename: "notes.txt",
+      location: { page: 1 }, status: "ok" as const }];
+    const { container } = render(<MessageBody citations={citations}
+      text={"Literal \\[1\\] stays.\n\n![tracking pixel](https://example.test/private-content)\n\nA fact [1]."} />);
+    expect(container.textContent).toContain("Literal [1] stays.");
+    expect(container.querySelector("img")).toBeNull();
+    expect(container.textContent).toContain("[Image omitted: tracking pixel]");
+    expect(container.textContent).toContain("A fact.");
+  });
 });
 
 describe("App message rendering", () => {

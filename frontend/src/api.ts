@@ -73,6 +73,18 @@ async function chatRequest(body: object, onText?: (text: string) => void): Promi
   if (!streamed) return readJson<DocumentChatResponse>(res);
 
   const reader = res.body!.getReader();
+  const requestId = res.headers.get("x-request-id");
+  const reconcile = async (): Promise<DocumentChatResponse> => {
+    if (requestId && /^[0-9a-f]{32}$/.test(requestId)) {
+      try {
+        return await request<DocumentChatResponse>(`/api/requests/${requestId}`);
+      } catch {
+        // A missing row can still be an in-progress request, never permission to resend.
+      }
+    }
+    throw new ApiError(0, "completion_unknown",
+      "The connection ended before completion was confirmed. Reopen the conversation and check history before resending.");
+  };
   const decoder = new TextDecoder();
   let buffer = "";
   let soFar = "";
@@ -81,7 +93,7 @@ async function chatRequest(body: object, onText?: (text: string) => void): Promi
     try {
       chunk = await reader.read();
     } catch {
-      throw networkError();
+      return reconcile();
     }
     buffer += decoder.decode(chunk.value ?? new Uint8Array(), { stream: !chunk.done });
     let cut: number;
@@ -102,7 +114,7 @@ async function chatRequest(body: object, onText?: (text: string) => void): Promi
         throw new ApiError(502, ev.error.code, ev.error.message);
       }
     }
-    if (chunk.done) throw new ApiError(0, "network_error", "The reply was cut off. Try again.");
+    if (chunk.done) return reconcile();
   }
 }
 
@@ -131,8 +143,9 @@ export const api = {
 
   // ---- Phase 2 ----
   listWorkspaces: () => request<WorkspaceList>("/api/workspaces"),
-  createWorkspace: (name: string) =>
-    request<Workspace>("/api/workspaces", { method: "POST", body: JSON.stringify({ name }) }),
+  createWorkspace: (name: string, ownerSessionId?: string) =>
+    request<Workspace>("/api/workspaces", { method: "POST",
+      body: JSON.stringify(ownerSessionId ? { name, owner_session_id: ownerSessionId } : { name }) }),
   setConsent: (workspaceId: string, allowed: boolean) =>
     request<Workspace>(`/api/workspaces/${encodeURIComponent(workspaceId)}/consent`, {
       method: "PUT",

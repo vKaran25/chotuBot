@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import logging
+from collections import deque
 from dataclasses import dataclass
+from contextlib import asynccontextmanager
 from urllib.parse import urlparse
 
 from fastapi import FastAPI, Request
@@ -18,6 +20,7 @@ from app.api.documents import router as documents_router
 from app.api.routes import router
 from app.config import REPO_ROOT, VERSION, Settings, get_settings
 from app.models.provider import build_chat_model
+from app.observability.diagnostics import ChatDiagnostics, current_chat
 from app.observability.tracing import configure_tracing
 from app.rag.config import MAX_UPLOAD_REQUEST_BYTES, UPLOAD_PATH, RagSettings
 from app.rag.errors import DocumentError
@@ -41,6 +44,8 @@ class Services:
 
 
 def _error(status: int, code: str, message: str, **extra) -> JSONResponse:
+    if stats := current_chat.get():
+        stats.error_code = code
     return JSONResponse(status_code=status, content={"error": {"code": code, "message": message, **extra}})
 
 
@@ -59,7 +64,15 @@ def create_app(
     chat = ChatService(settings, storage, registry, model_factory or build_chat_model, callbacks)
     documents = DocumentService(settings, rag_settings or RagSettings(), storage, chat)
 
-    app = FastAPI(title="chotuBot", version=VERSION, docs_url=None, redoc_url=None, openapi_url=None)
+    @asynccontextmanager
+    async def lifespan(app):
+        try:
+            yield
+        finally:
+            documents.close()
+            chat.close()
+
+    app = FastAPI(title="chotuBot", version=VERSION, docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
     app.state.services = Services(settings, storage, registry, chat, documents)
     # Defends against DNS-rebinding: only loopback host names are served.
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=ALLOWED_HOSTS)
@@ -115,6 +128,10 @@ def create_app(
         log.error("unhandled error: %s", type(exc).__name__)
         return _error(500, "internal_error", "An internal error occurred.")
 
+    app.state.chat_diagnostics = deque(maxlen=50)
+    app.state.upload_diagnostics = deque(maxlen=50)
+    app.add_middleware(ChatDiagnostics, records=app.state.chat_diagnostics,
+                       upload_records=app.state.upload_diagnostics)
     app.include_router(router)
     app.include_router(documents_router)  # Phase 2: workspaces, documents, citations
 

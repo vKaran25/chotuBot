@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.agent.graph import ChatError
+from app.errors import ChatError
 
 
 class DocumentError(ChatError):

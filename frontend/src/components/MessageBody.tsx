@@ -6,12 +6,25 @@ import type { Citation } from "../types";
 import CitationList from "./CitationList";
 
 const PLUGINS = [remarkGfm];
+const LITERAL = /\$\$[\s\S]*?\$\$|(?<!\\)\$[^\n$]*?(?<!\\)\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\b[\w.]+(?:\[[^\]\n]*\])+|=\s*\[\s*[-+\d.,\s]+\]|\b(?:range|interval)\s+\[[^\]\n]+\]/gi;
 
-function stripCitationMarkers(citations: Citation[]) {
+function stripProseMarkers(text: string, numbers: Set<string>) {
+  const protectedRanges = [...text.matchAll(LITERAL)].map((match) => [match.index, match.index + match[0].length]);
+  const literalList = /^\s*\[\d+(?:\s*,\s*\d+)*\](?=\s+\S)/.exec(text);
+  if (literalList) protectedRanges.push([0, literalList[0].length]);
+  return text.replace(/[ \t]*(?<![\w\\!])\[(\d+)\]/g, (marker, number, offset: number) =>
+    numbers.has(number) && !protectedRanges.some(([start, end]) => start < offset + marker.length && end > offset)
+      ? "" : marker);
+}
+
+function stripCitationMarkers({ citations, originalText }: { citations: Citation[]; originalText: string }) {
   const numbers = new Set(citations.map((citation) => String(citation.n)));
   const visit = (node: Root | RootContent) => {
     if (node.type === "text") {
-      node.value = node.value.replace(/[ \t]*\[(\d+)\]/g, (marker, number) => numbers.has(number) ? "" : marker);
+      const source = originalText.slice(node.position?.start.offset, node.position?.end.offset);
+      // shortcut: keep mixed text with escaped numeric literals; use source-mapped edits if cosmetic marker removal is needed.
+      if (/\\\[\d+\\?\]/.test(source)) return;
+      node.value = stripProseMarkers(node.value, numbers);
     } else if ("children" in node && node.type !== "link" && node.type !== "linkReference") {
       node.children.forEach(visit);
     }
@@ -20,6 +33,8 @@ function stripCitationMarkers(citations: Citation[]) {
 }
 
 const COMPONENTS = {
+  // Remote images can disclose document content via their URL or track conversation opens.
+  img: ({ alt }: { alt?: string }) => <span>{alt ? `[Image omitted: ${alt}]` : "[Image omitted]"}</span>,
   // Model output is untrusted: external links open in a new tab without access to this page.
   a: ({ node: _node, ...props }: { node?: unknown } & React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
     <a {...props} target="_blank" rel="noopener noreferrer nofollow" />
@@ -43,7 +58,7 @@ function MessageBody({ text, citations }: { text: string; citations?: Citation[]
     <>
       <div className="md">
         <Markdown
-          remarkPlugins={sources ? [remarkGfm, [stripCitationMarkers, sources]] : PLUGINS}
+          remarkPlugins={sources ? [remarkGfm, [stripCitationMarkers, { citations: sources, originalText: text }]] : PLUGINS}
           components={COMPONENTS}
         >
           {text}
