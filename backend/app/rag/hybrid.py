@@ -11,6 +11,7 @@ from time import perf_counter
 from app.rag.retriever import Hit
 from app.rag.errors import DocumentError
 from app.rag.rerank import RerankerMalformedOutput
+from app.rag.support import score_support
 
 log = logging.getLogger(__name__)
 
@@ -157,14 +158,33 @@ class HybridRetriever:
                               for i, h in enumerate(candidates, 1)]
                 counts["reranked"] = len(candidates)
                 snapshot("reranked_before_cutoff", candidates, self.settings.candidate_k)
-                for h in candidates:
-                    if h.score < self.settings.rerank_min_score:
-                        reject(h, "reranker_cutoff")
-                candidates = [h for h in candidates if h.score >= self.settings.rerank_min_score]
+                if self.settings.support_policy == "windows":
+                    support, missing, count = score_support(
+                        query, candidates, self.dense.store, workspace_id, self.dense.embedder.name, self.reranker)
+                    counts["support_windows"] = count
+                    candidates = [replace(h, scores={**h.scores, "support_window_logit": support[h.chunk_id]})
+                                  if h.chunk_id in support else h for h in candidates]
+                    snapshot("support_checked", candidates, self.settings.candidate_k)
+                    for h in candidates:
+                        if h.chunk_id in missing:
+                            reject(h, "topic_terms_missing")
+                        elif h.scores.get("support_window_logit", float("-inf")) < self.settings.rerank_min_score:
+                            reject(h, "support_window_cutoff")
+                    candidates = [h for h in candidates if h.chunk_id not in missing and
+                                  h.scores.get("support_window_logit", float("-inf")) >= self.settings.rerank_min_score]
+                else:
+                    for h in candidates:
+                        if h.score < self.settings.rerank_min_score:
+                            reject(h, "reranker_cutoff")
+                    candidates = [h for h in candidates if h.score >= self.settings.rerank_min_score]
             except Exception as exc:
                 # Never log exception messages: model failures can contain document text.
                 fallback = getattr(exc, "code", None) or (
                     "reranker_timeout" if isinstance(exc, TimeoutError) else "reranker_unavailable")
+                if self.settings.support_policy == "windows":
+                    log.warning("%s; window support unavailable", fallback)
+                    raise DocumentError(503, "support_unavailable", "The local evidence check is unavailable. "
+                                        "No unchecked fallback answer was generated.") from None
                 log.warning("%s; using hybrid retrieval", fallback)
             timing["rerank_seconds"] = perf_counter() - started
         counts["accepted"] = len(candidates)
@@ -188,6 +208,7 @@ class HybridRetriever:
         counts["delivered"] = len(hits)
         snapshot("delivered", hits, max(0, k))
         self._diagnostics.set({"strategy": self.settings.retrieval_strategy, "fusion": self.settings.fusion,
+                               "support_policy": self.settings.support_policy,
                                "index_version": self.dense.store.index_version, "fallback": fallback,
                                "stages": timing, "counts": counts, "rejected": rejected,
                                 "channels": channels,

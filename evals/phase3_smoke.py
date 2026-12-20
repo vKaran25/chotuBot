@@ -63,7 +63,10 @@ def run(root, *, real_models=False, storage=False, repeats=3):
                                 NVIDIA_API_KEY="", LANGSMITH_API_KEY="", CHOTU_LANGSMITH_ENABLED=False)
             rag = RagSettings(_env_file=None, CHOTU_EMBEDDER="fastembed" if real_models else "hash",
                               CHOTU_CHUNKER=chunker, CHOTU_RETRIEVAL_STRATEGY=strategy,
-                              CHOTU_MODELS_CACHE=root / "models", CHOTU_RERANK_TIMEOUT=180, CHOTU_FUSION=fusion)
+                              CHOTU_MODELS_CACHE=root / "models", CHOTU_RERANK_TIMEOUT=180, CHOTU_FUSION=fusion,
+                              # Hash mode disables reranking to exercise the cutoff fallback below;
+                              # real-model runs use the shipped default policy.
+                              **({} if real_models else {"CHOTU_SUPPORT_POLICY": "cutoff"}))
             service = DocumentService(settings, rag, Storage(settings.db_path), None)
             try:
                 started = perf_counter()

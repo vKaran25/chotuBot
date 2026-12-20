@@ -198,7 +198,8 @@ def capture(args, gate=None):
     rag = RagSettings(CHOTU_RAG_DIR=state / "rag", CHOTU_EMBEDDER="fastembed" if args.live else "hash",
                       CHOTU_CHUNKER="legacy" if args.phase == "p2" else "structured",
                       CHOTU_RETRIEVAL_STRATEGY="dense" if args.phase == "p2" else "hybrid_rerank",
-                      CHOTU_BGE_QUERY_INSTRUCTION=False)
+                      CHOTU_BGE_QUERY_INSTRUCTION=False,
+                      **({"CHOTU_SUPPORT_POLICY": "cutoff"} if args.phase == "p2" else {}))
     app = create_app(settings, rag_settings=rag, callbacks=[])
     services = app.state.services
     require(services.chat.effective_model() == contract["generator_model"],

@@ -101,6 +101,7 @@ def test_P3_REQ09_hybrid_rerank_citations_and_score_provenance(client):
 
 def test_P3_B03_records_cutoff_loss_and_request_summary(client):
     upload(client, "AVL trees maintain balance through rotations.", "notes.txt")
+    service(client).rag.support_policy = "cutoff"
     retriever = service(client).retriever
 
     class Negative:
@@ -147,6 +148,8 @@ def test_P3_REQ10_reranker_failure_reports_hybrid_fallback_without_text(client, 
         def score(self, query, hits):
             raise failure
     retriever = service(client).retriever
+    # Rollback policy: reranker failures fall back to hybrid results instead of failing closed.
+    service(client).rag.support_policy = "cutoff"
     retriever.reranker = Failed()
     hits = retriever.retrieve("default", "ERR_AUTH_42", 5)
     assert hits and "reranker_logit" not in hits[0].scores
@@ -159,6 +162,7 @@ def test_P3_REQ10_reranker_failure_reports_hybrid_fallback_without_text(client, 
 
 def test_P3_B03_records_source_validation_loss(client, monkeypatch):
     upload(client, "AVL trees maintain balance through rotations.", "notes.txt")
+    service(client).rag.support_policy = "cutoff"
     retriever = service(client).retriever
     load = retriever.dense.store.get_chunks
     calls = 0
@@ -178,6 +182,7 @@ def test_P3_B03_records_source_validation_loss(client, monkeypatch):
 
 def test_P3_REQ10_invalid_reranker_output_does_not_drop_hybrid_results(client):
     upload(client, "ERR_AUTH_42 reset switch", "manual.txt")
+    service(client).rag.support_policy = "cutoff"
     retriever = service(client).retriever
     class Invalid:
         def score(self, query, hits):
@@ -652,8 +657,12 @@ def test_P3_REQ12_deleted_during_rerank_is_not_returned(client):
     document = upload(client, "ERR_AUTH_42 local reset switch", "local.txt")
     s = service(client)
     class DeleteDuringRank:
+        deleted = False
+
         def score(self, query, hits):
-            s.delete("default", document["id"])
+            if not self.deleted:
+                self.deleted = True
+                s.delete("default", document["id"])
             return [2.0 for _ in hits]
     s.retriever.reranker = DeleteDuringRank()
     assert s.retriever.retrieve("default", "ERR_AUTH_42", 5) == []

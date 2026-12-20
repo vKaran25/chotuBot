@@ -59,12 +59,20 @@ class RagSettings(BaseSettings):
         default="Xenova/ms-marco-MiniLM-L-6-v2", validation_alias="CHOTU_RERANKER_MODEL")
     rerank_timeout: float = Field(default=30, gt=0, le=300, validation_alias="CHOTU_RERANK_TIMEOUT")
     rerank_min_score: float = Field(default=0.0, validation_alias="CHOTU_RERANK_MIN_SCORE")
+    # Unset follows the strategy: "windows" for hybrid_rerank, "cutoff" otherwise.
+    # Set CHOTU_SUPPORT_POLICY=cutoff explicitly to roll the window policy back.
+    support_policy: Literal["cutoff", "windows"] | None = Field(
+        default=None, validation_alias="CHOTU_SUPPORT_POLICY")
     bge_query_instruction: bool = Field(default=False, validation_alias="CHOTU_BGE_QUERY_INSTRUCTION")
 
     @model_validator(mode="after")
     def valid_overlap(self):
         if self.overlap_tokens >= self.chunk_tokens // 2:
             raise ValueError("overlap_tokens must be less than half of chunk_tokens")
+        if self.support_policy is None:
+            self.support_policy = "windows" if self.retrieval_strategy == "hybrid_rerank" else "cutoff"
+        elif self.support_policy == "windows" and self.retrieval_strategy != "hybrid_rerank":
+            raise ValueError("window support requires hybrid_rerank")
         return self
 
     def index_version(self, tokenizer_id: str = "") -> str:

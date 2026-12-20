@@ -85,6 +85,8 @@ def test_hybrid_reason_codes_preserve_scope_and_recover(client, failure, reason,
     other = client.post("/api/workspaces", json={"name": "Other"}).json()["id"]
     upload(client, "ERR_AUTH_42 PRIVATE_OTHER", "other.txt", ws=other)
     retriever = service(client).retriever
+    # This is the cutoff-policy recovery contract; the shipped windows policy fails closed instead.
+    service(client).rag.support_policy = "cutoff"
 
     class Once:
         failed = False

@@ -21,7 +21,8 @@ Configuration uses the existing environment mechanism; never put credentials in 
 | `CHOTU_DENSE_WEIGHT` | `0.5` | Weighted fusion only |
 | `CHOTU_RERANKER_MODEL` | `Xenova/ms-marco-MiniLM-L-6-v2` | Also supports `Xenova/ms-marco-MiniLM-L-12-v2` |
 | `CHOTU_RERANK_TIMEOUT` | `30` | Maximum seconds waiting for the bounded worker |
-| `CHOTU_RERANK_MIN_SCORE` | `0` | Provisional raw-logit evidence cutoff, not probability |
+| `CHOTU_RERANK_MIN_SCORE` | `0` | Raw-logit cutoff applied to the window support score under `windows` |
+| `CHOTU_SUPPORT_POLICY` | unset → `windows` on `hybrid_rerank`, `cutoff` otherwise | `windows` or `cutoff`; explicit value overrides the strategy-based default |
 | `CHOTU_BGE_QUERY_INSTRUCTION` | `false` | Opt-in query-instruction candidate; not adopted without evaluation |
 | `CHOTU_DISABLE_DOTENV` | unset | Set `1` to prevent reading `.env` entirely |
 
@@ -31,14 +32,18 @@ the answer model follows the existing workspace sharing-consent policy.
 
 ### Rollback and reindex
 
-Set **both** `CHOTU_CHUNKER=legacy` and `CHOTU_RETRIEVAL_STRATEGY=dense` for the old behavior.
+Set **both** `CHOTU_CHUNKER=legacy` and `CHOTU_RETRIEVAL_STRATEGY=dense` for the old behavior;
+`dense` resolves to `cutoff` automatically. To roll back only the window support policy on the
+default `hybrid_rerank` path, set `CHOTU_SUPPORT_POLICY=cutoff`.
 Switching chunking versions rebuilds incompatible workspace chunks on the next permitted document
 query. Originals and the database are preserved. Reprocessing fails safely if an original is missing
 or changed. Existing citation excerpts survive re-chunking, and are cleared on document deletion.
 
-Reranker unavailability logs a reason code and uses hybrid results. Reports include typed scores,
-original channel ranks and fallback state. A timeout does not forcibly kill native model work;
-one worker prevents repeated requests from building an unbounded inference queue.
+Under the shipped `windows` policy a reranker failure fails closed with 503 `support_unavailable`;
+never an unchecked hybrid answer. Under the `cutoff` rollback, reranker unavailability logs a reason
+code and uses hybrid results. Reports include typed scores, original channel ranks and fallback state.
+A timeout does not forcibly kill native model work; one worker prevents repeated requests from
+building an unbounded inference queue.
 
 ### Chunking baseline and source checks (D01)
 
@@ -323,9 +328,60 @@ partial; no complete-synthesis quality claim is made.
 
 Focused budget/security/real-parser checks: **26 passed**. Cached local
 BGE/L6/chunking/conversation checks: **25 passed**. No live provider or judge used.
-Final cumulative offline runner: **469 passed, 4 skipped**, two existing provider
+Historical checkpoint: cumulative offline runner **469 passed, 4 skipped**, two existing provider
 warnings. Frontend: **44 passed**; production build/typecheck passed.
 Browser verification was not repeated for this backend-only continuation.
+
+### Window support policy — shipped default
+
+After an owner-authorized original-PDF development probe reproduced false
+refusals and a source-reference-only result, the owner approved implementing and
+testing a replacement policy (ADR 0011). On 2026-12-21 the owner approved
+promoting it as the local default on the `hybrid_rerank` path and committing the
+current changes; release quality gates remain open.
+Increasing candidate depth 20→40 and replacing cached L6 with L12 did not fix the
+tested failures. Blind cutoff lowering/query shortening admitted a tested
+unsupported request, so neither was adopted.
+
+`windows` is the default whenever `CHOTU_RETRIEVAL_STRATEGY=hybrid_rerank`; any
+other strategy resolves to `cutoff`, and an explicit `CHOTU_SUPPORT_POLICY`
+overrides either way. `windows` requires `hybrid_rerank`; Phase 2 capture
+explicitly retains the cutoff/legacy path. The `windows` policy keeps original
+whole-chunk rank scores, and
+separately scores at most eight 45-word literal windows per candidate with at most
+150 verbatim same-page prefix characters. Existing Markdown heading context is
+used for Markdown. It never inserts those prefixes into citation quotes.
+The existing numeric cutoff gates the window score; `support_checked` and
+`support_window_logit` distinguish it from `reranked_before_cutoff` and the
+original `reranker_logit`.
+
+Only narrow standalone topic-presence wording is normalized for the window
+check, with all topic tokens additionally required in the source/context.
+Constrained factual questions, generation input and stored user questions remain
+unchanged. Support-check failure is a distinct 503 `support_unavailable`, without
+an unchecked hybrid fallback. Phase 2 capture explicitly retains `cutoff`.
+Effective capture fingerprints include the policy; no index migration is needed.
+
+A follow-up to a cited topic-presence question resolves from its topic (e.g.
+`What about deletion?` searches `avl trees deletion`) rather than the raw
+phrasing, so the composed query does not invert meaning.
+
+The private original-PDF probe passed **62/62 development checks** under the
+candidate policy, including the previously failing cases and added unrelated
+questions, with direct API checks of the deletion and source-limitations requests.
+This does not establish answer correctness or semantic entailment:
+the demo answerer was used, windows can miss qualifiers, and maximum window
+scores still need broader independent calibration. Original/raw private artifacts
+remain excluded from Git and CI.
+
+Trade-offs: roughly **2–4 s retrieval versus ~1 s** for the original policy on this
+machine, with two sequential local scoring passes bounded by the existing
+per-pass timeout. This is not a release performance pass; release quality gates
+remain open. Cumulative verification after promotion: **488 passed, 4 skipped**,
+two existing provider warnings; cached model/chunking/conversation checks
+**25 passed**; frontend **44 passed**; typecheck and production build passed.
+No live provider/judge calls or new dependencies. Browser verification was not
+repeated for this backend-only change.
 
 ## Ordinary/synthetic checks
 

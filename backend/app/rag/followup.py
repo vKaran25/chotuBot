@@ -1,6 +1,8 @@
 """Resolve short dependent searches from cited user questions, never generated text."""
 import re
 
+from app.rag.support import presence_topic
+
 
 def followup_detail(message: str) -> str | None:
     """None means standalone; an empty detail asks to repeat or expand the subject."""
@@ -26,7 +28,8 @@ def resolve_search(detail: str, history: list[str]) -> str | None:
         if prior is not None:
             detail = detail or prior
             continue
-        subject = " ".join(question.split()).strip(" .?!")
+        # A cited topic-presence question resolves to its topic so the follow-up detail still searches it.
+        subject = presence_topic(question) or " ".join(question.split()).strip(" .?!")
         subject = re.sub(r"^(?:(?:hi|hey|hello),? )?(?:please )?(?:explain|describe|define|"
                          r"what is|what are|tell me about|what about|how about) ", "", subject, flags=re.I)
         subject = re.sub(r" (?:from|in) (?:my|the|this) (?:pdf|notes|document|file)$", "", subject, flags=re.I)
