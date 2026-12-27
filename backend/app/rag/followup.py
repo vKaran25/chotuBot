@@ -4,6 +4,16 @@ import re
 from app.rag.support import presence_topic
 
 
+def is_transformation(message: str) -> bool:
+    text = " ".join(message.casefold().split()).strip(" .?!")
+    text = re.sub(r"^(?:please |can you |could you )+", "", text)
+    return bool(re.fullmatch(
+        r"(?:make (?:it|that|this|the answer) (?:shorter|simpler|more concise)"
+        r"|(?:rewrite|rephrase) (?:it|that|this)(?: professionally| more simply)?"
+        r"|(?:explain|say) (?:it|that|this) (?:more simply|in simple (?:words|language))"
+        r"|put (?:it|that|this) in bullet points)", text))
+
+
 def followup_detail(message: str) -> str | None:
     """None means standalone; an empty detail asks to repeat or expand the subject."""
     text = " ".join(message.split()).strip(" .?!")

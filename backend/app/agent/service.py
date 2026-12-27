@@ -8,7 +8,7 @@ from typing import Any, Callable, Iterator
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import AIMessage, HumanMessage
 
-from app.agent.graph import AgentLoopLimit, ChatError, SYSTEM_PROMPT, build_graph, reply_text
+from app.agent.graph import AgentLoopLimit, ChatError, build_graph, reply_text, system_prompt
 from app.agent.budget import DocumentCalls
 from app.config import Settings
 from app.models.provider import MissingApiKey, ModelNotAllowed, build_chat_model
@@ -159,7 +159,7 @@ class ChatService:
             provenance, authorize = [], None
             history = self.storage.recent_messages(session_id, self.settings.history_message_limit) if session_id else []
         if getattr(context, "budgeted", False):
-            history = context.pack_history(history, SYSTEM_PROMPT)
+            history = context.pack_history(history, system_prompt(getattr(context, "allow_tools", True)))
         return provenance, authorize, history
 
     def close(self):

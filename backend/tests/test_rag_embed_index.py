@@ -83,6 +83,24 @@ def test_build_embedder_selects_hash_without_loading_a_model(tmp_path):
     assert isinstance(e, HashEmbedder) and e.dim == 384
 
 
+def test_workspace_cache_is_bounded_and_evicted_indexes_reload(tmp_path):
+    manager = IndexManager(tmp_path, 384, "hash-v1")
+    vector = _vecs(1)
+    for number in range(25):
+        manager.rebuild(f"w{number}", [f"c{number}"], vector, str(number))
+        assert len(manager._cache) <= 4
+    assert "w0" not in manager._cache
+    assert manager.search("w0", vector[0], 1, "0")[0][0] == "c0"
+    manager.search("w22", vector[0], 1, "22")
+    manager.rebuild("new", ["new"], vector)
+    assert "w0" in manager._cache and "w22" in manager._cache
+    assert len(manager._cache) == 4 and (tmp_path / "w0" / "index.faiss").exists()
+    manager.drop("w0")
+    assert "w0" not in manager._cache
+    assert manager.search("w0", vector[0], 1, "wrong") is None
+    assert manager.search("w0", vector[0], 1, "0")
+
+
 @pytest.mark.skipif(os.environ.get("CHOTU_TEST_REAL_EMBEDDER") != "1",
                     reason="opt-in: set CHOTU_TEST_REAL_EMBEDDER=1 (uses the cached bge-small model in data/models)")
 def test_real_fastembed_model_ranks_relevant_text_first():

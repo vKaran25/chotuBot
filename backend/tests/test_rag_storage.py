@@ -32,7 +32,7 @@ def test_default_workspace_exists_and_tables_are_additive(stores, tmp_db):
     _, d = stores
     [ws] = d.list_workspaces()
     assert ws["id"] == "default" and ws["name"] == "Default" and ws["document_count"] == 0
-    assert ws["sharing"] == {"allowed": False, "updated_at": None}
+    assert ws["sharing"] == {"allowed": True, "updated_at": None}
     with sqlite3.connect(tmp_db) as c:
         tables = {r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     assert {"sessions", "messages", "usage_records", "app_settings"} <= tables
@@ -51,13 +51,27 @@ def test_workspaces_create_unique_names_and_consent(stores):
     _, d = stores
     w = d.create_workspace("Research")
     assert len(w["id"]) == 32 and w["name"] == "Research"
+    assert w["sharing"]["allowed"] is True
     with pytest.raises(WorkspaceNameTaken):
         d.create_workspace("research")
     upd = d.set_consent(w["id"], True)
     assert upd["sharing"]["allowed"] is True and upd["sharing"]["updated_at"]
-    assert d.get_workspace("default")["sharing"]["allowed"] is False
+    assert d.get_workspace("default")["sharing"]["allowed"] is True
     assert d.set_consent("f" * 32, True) is None
     assert [x["id"] for x in d.list_workspaces()] == ["default", w["id"]]
+
+
+def test_default_sharing_upgrade_preserves_explicit_revocations(stores, tmp_db):
+    _, d = stores
+    revoked = d.create_workspace("Revoked")
+    d.set_consent(revoked["id"], False)
+    with sqlite3.connect(tmp_db) as conn:
+        conn.execute("UPDATE rag_workspaces SET sharing_allowed=0,sharing_origin='legacy',"
+                     "sharing_updated_at=NULL WHERE id='default'")
+    reopened = DocumentStore(tmp_db)
+    assert reopened.get_workspace("default")["sharing"]["allowed"] is True
+    assert reopened.get_workspace(revoked["id"])["sharing"]["allowed"] is False
+    assert DocumentStore(tmp_db).get_workspace(revoked["id"])["sharing"]["allowed"] is False
 
 
 def test_document_roundtrip_survives_new_connection(stores, tmp_db):

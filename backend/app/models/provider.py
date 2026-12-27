@@ -44,4 +44,6 @@ def build_chat_model(settings: Settings, model_id: str, *, document_budget: bool
         usage_telemetry_enabled=False,  # send nothing to NVIDIA beyond the inference request itself
         **({"max_completion_tokens": DOCUMENT_OUTPUT_TOKENS, "timeout": DOCUMENT_CALL_SECONDS}
            if document_budget else {}),
+        **({"model_kwargs": {"chat_template_kwargs": {"enable_thinking": False}}}
+           if document_budget and model_id == "nvidia/nemotron-3.5-lightning-30b-a3b" else {}),
     )

@@ -128,6 +128,7 @@ def test_provider_failure_mid_stream_is_an_error_event_and_stores_nothing(settin
 def test_document_question_streams_with_citations(tmp_db):
     c, f = client_for(tmp_db, "nim")
     upload(c, PDF)
+    c.put("/api/workspaces/default/consent", json={"allowed": False})
     body = {"message": "How many hours does the Orion rover battery last?", "use_documents": True}
     r = c.post("/api/chat", json=body, headers=SSE)
     assert r.status_code == 409 and r.json()["error"]["code"] == "document_consent_required"

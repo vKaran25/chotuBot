@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS rag_workspaces (
     name TEXT NOT NULL,
     name_key TEXT NOT NULL UNIQUE,
     created_at TEXT NOT NULL,
-    sharing_allowed INTEGER NOT NULL DEFAULT 0,
+    sharing_allowed INTEGER NOT NULL DEFAULT 1,
     sharing_updated_at TEXT
 );
 CREATE TABLE IF NOT EXISTS rag_documents (
@@ -120,6 +120,9 @@ class DocumentStore:
                 c.execute("ALTER TABLE rag_workspaces ADD COLUMN sharing_origin TEXT NOT NULL DEFAULT 'legacy'")
                 c.execute("UPDATE rag_workspaces SET sharing_allowed=0,sharing_updated_at=? WHERE sharing_allowed=1",
                           (_ts(),))
+            # Apply the approved default only to untouched scopes, never an explicit revocation.
+            c.execute("UPDATE rag_workspaces SET sharing_allowed=1,sharing_origin='default_on_v1' "
+                      "WHERE sharing_origin='legacy' AND sharing_updated_at IS NULL")
             if "extraction" not in {r["name"] for r in c.execute("PRAGMA table_info(rag_documents)")}:
                 c.execute("ALTER TABLE rag_documents ADD COLUMN extraction TEXT")
             if "context" not in {r["name"] for r in c.execute("PRAGMA table_info(rag_chunks)")}:
@@ -147,7 +150,8 @@ class DocumentStore:
             if sqlite3.sqlite_version_info >= (3, 42, 0):
                 c.execute("INSERT INTO rag_lexical(rag_lexical,rank) VALUES('secure-delete',1)")
             c.execute(
-                "INSERT OR IGNORE INTO rag_workspaces (id, name, name_key, created_at) VALUES (?,?,?,?)",
+                "INSERT OR IGNORE INTO rag_workspaces "
+                "(id, name, name_key, created_at, sharing_allowed, sharing_origin) VALUES (?,?,?,?,1,'default_on_v1')",
                 (DEFAULT_WORKSPACE, "Default", "default", _ts()),
             )
 
@@ -199,7 +203,9 @@ class DocumentStore:
         try:
             with self._conn() as c:
                 c.execute(
-                    "INSERT INTO rag_workspaces (id, name, name_key, created_at, owner_session_id) VALUES (?,?,?,?,?)",
+                    "INSERT INTO rag_workspaces "
+                    "(id, name, name_key, created_at, owner_session_id, sharing_allowed, sharing_origin) "
+                    "VALUES (?,?,?,?,?,1,'default_on_v1')",
                     (ws_id, name, name.casefold(), _ts(), owner_session_id),
                 )
         except sqlite3.IntegrityError:

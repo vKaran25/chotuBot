@@ -6,7 +6,7 @@ import pytest
 from pydantic import Field, SecretStr
 
 from app.agent.budget import DOCUMENT_INPUT_CHARACTERS, DOCUMENT_OUTPUT_TOKENS, DocumentCalls
-from app.agent.graph import SYSTEM_PROMPT
+from app.agent.graph import system_prompt
 from app.errors import ChatError
 from app.models.fakes import ScriptedChatModel
 from app.rag.answer import DocumentTurn
@@ -21,16 +21,16 @@ def test_input_packing_preserves_whole_recent_exchanges():
         {"role": "user", "content": "Old question"}, {"role": "assistant", "content": "x" * 32_000},
         {"role": "user", "content": "Recent question"}, {"role": "assistant", "content": "Recent answer"},
     ]
-    packed = turn.pack_history(history, SYSTEM_PROMPT)
+    packed = turn.pack_history(history, system_prompt(False))
     assert packed == history[-2:]
-    assert sum(len(row["content"]) for row in packed) + len(SYSTEM_PROMPT) + len(turn.model_input(turn.question)) <= 32_000
+    assert sum(len(row["content"]) for row in packed) + len(system_prompt(False)) + len(turn.model_input(turn.question)) <= 32_000
 
 
 def test_oversized_current_evidence_is_not_silently_truncated():
     source = "x" * DOCUMENT_INPUT_CHARACTERS
     turn = DocumentTurn([Hit("c", "d", "file.txt", source, {}, 1)], "demo", "Question")
     with pytest.raises(ChatError) as caught:
-        turn.pack_history([], SYSTEM_PROMPT)
+        turn.pack_history([], system_prompt(False))
     assert caught.value.code == "document_context_too_large" and turn.hits[0].text == source
 
 

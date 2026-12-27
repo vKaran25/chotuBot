@@ -14,7 +14,7 @@ from app.rag.answer import NO_EVIDENCE_REPLY
 from app.rag.config import RagSettings
 
 
-def revision_notes():
+def revision_notes(repetitions=1):
     writer = PdfWriter()
     font = DictionaryObject({
         NameObject("/Type"): NameObject("/Font"),
@@ -30,7 +30,7 @@ def revision_notes():
         page = writer.add_blank_page(width=612, height=792)
         if number in (9, 24):
             continue
-        text = topics.get(number, f"Graph exercise {number}: trace the breadth first traversal.")
+        text = (topics.get(number, f"Graph exercise {number}: trace the breadth first traversal.") + " ") * repetitions
         page[NameObject("/Resources")] = DictionaryObject({
             NameObject("/Font"): DictionaryObject({NameObject("/F1"): font}),
         })

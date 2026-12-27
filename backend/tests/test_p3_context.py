@@ -109,7 +109,10 @@ def test_incomplete_comparison_is_not_presented_as_complete(client, question, fr
 
 
 def test_summary_samples_the_end_and_discloses_coverage(client):
-    add_pdf(client)
+    # The original 40 tiny passages now fit direct reading; use a genuinely over-budget source.
+    response = client.post("/api/documents", files={
+        "file": ("notes.pdf", revision_notes(repetitions=25), "application/pdf")})
+    assert response.status_code == 201
     turn = service(client)._turn("Summarize notes.pdf", None, "default")
     assert len(turn.hits) <= 5 and turn.hits[-1].location["page"] == 40
     assert "Partial summary" in turn.notice and "not a full-document review" in turn.model_input("Summarize notes.pdf")

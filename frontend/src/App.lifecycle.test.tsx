@@ -201,3 +201,65 @@ it("keeps a pending upload with its chat when switching away and back", async ()
   expect(screen.getByLabelText("Message")).toHaveValue("Beta draft");
   expect(screen.queryByRole("button", { name: "Remove notes.txt" })).not.toBeInTheDocument();
 });
+
+it("keeps a failed upload error in its originating chat after navigating away", async () => {
+  const gate = deferred<Response>();
+  backend((url, init) => {
+    if (url === "/api/workspaces") return json({ workspaces: [workspace] });
+    if (url === `/api/documents?workspace_id=${W}`) return json({ documents: [] });
+    if (url === "/api/documents" && init?.method === "POST") return gate.promise;
+    return undefined;
+  });
+  const user = userEvent.setup();
+  render(<App />);
+  await user.click(await screen.findByRole("button", { name: /^First/ }));
+  await waitFor(() => expect(screen.getByRole("button", { name: "Add files" })).toBeEnabled());
+  await user.upload(screen.getByLabelText("Choose files"), new File(["bad"], "broken.txt"));
+  await user.click(screen.getByRole("button", { name: /^Second/ }));
+  gate.resolve(json({ error: { code: "bad_upload", message: "Synthetic upload failure" } }, 422));
+  await waitFor(() => expect(screen.queryByText(/Synthetic upload failure/)).not.toBeInTheDocument());
+  await user.click(screen.getByRole("button", { name: /^First/ }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("broken.txt: Synthetic upload failure");
+  await user.click(screen.getByRole("button", { name: /^Second/ }));
+  expect(screen.queryByText(/Synthetic upload failure/)).not.toBeInTheDocument();
+});
+
+it("preserves the typed new-chat draft when adding an attachment", async () => {
+  backend((url, init) => {
+    if (url === "/api/sessions" && init?.method === "POST") return json(summary(A, "First"), 201);
+    if (url === "/api/workspaces") return json({ workspaces: [workspace] });
+    if (url === "/api/documents" && init?.method === "POST") return json(doc, 201);
+    return undefined;
+  });
+  const user = userEvent.setup();
+  render(<App />);
+  await screen.findByRole("button", { name: "Add files" });
+  await user.type(screen.getByLabelText("Message"), "Please review the attached notes");
+  await user.upload(screen.getByLabelText("Choose files"), new File(["notes"], "notes.txt"));
+  expect(await screen.findByRole("button", { name: "Remove notes.txt" })).toBeInTheDocument();
+  expect(screen.getByLabelText("Message")).toHaveValue("Please review the attached notes");
+});
+
+it("does not resurrect a deleted chat when an old upload finishes", async () => {
+  const gate = deferred<Response>();
+  backend((url, init) => {
+    if (url === "/api/workspaces") return json({ workspaces: [workspace] });
+    if (url === `/api/documents?workspace_id=${W}`) return json({ documents: [] });
+    if (url === "/api/documents" && init?.method === "POST") return gate.promise;
+    if (url === `/api/sessions/${A}` && init?.method === "DELETE") return new Response(null, { status: 204 });
+    return undefined;
+  });
+  const user = userEvent.setup();
+  render(<App />);
+  await user.click(await screen.findByRole("button", { name: /^First/ }));
+  await waitFor(() => expect(screen.getByRole("button", { name: "Add files" })).toBeEnabled());
+  await user.upload(screen.getByLabelText("Choose files"), new File(["bad"], "broken.txt"));
+  await user.click(screen.getByRole("button", { name: "Options for First" }));
+  await user.click(screen.getByRole("menuitem", { name: "Delete" }));
+  await user.click(screen.getByRole("button", { name: "Delete" }));
+  await waitFor(() => expect(screen.queryByRole("button", { name: /^First/ })).not.toBeInTheDocument());
+  gate.resolve(json({ error: { code: "gone", message: "Deleted upload failed" } }, 404));
+  await user.click(screen.getByRole("button", { name: /^Second/ }));
+  expect(screen.queryByText(/Deleted upload failed/)).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /^First/ })).not.toBeInTheDocument();
+});

@@ -24,6 +24,18 @@ def cloud(client, monkeypatch):
 
 
 @pytest.mark.parametrize("stream", [False, True])
+def test_new_workspace_can_answer_without_explicit_grant(client, monkeypatch, stream):
+    current, built = cloud(client, monkeypatch)
+    workspace = current.create_workspace("Default sharing")
+    assert workspace["sharing"]["allowed"] is True
+    upload(client, "ERR_AUTH_42 reset switch", "manual.txt", workspace["id"])
+    response = client.post("/api/chat", headers=SSE if stream else {}, json={
+        "message": "ERR_AUTH_42", "use_documents": True, "workspace_id": workspace["id"]})
+    body = events(response)[-1]["response"] if stream else response.json()
+    assert response.status_code == 200 and body["citations"] and len(built) == 1
+
+
+@pytest.mark.parametrize("stream", [False, True])
 def test_revoked_document_history_blocks_plain_cloud_turn_before_model_build(client, monkeypatch, stream):
     doc = upload(client, "ERR_AUTH_42 reset switch", "manual.txt")
     current, built = cloud(client, monkeypatch)

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import logging
 import math
+import re
 import sqlite3
 from contextvars import ContextVar
 from dataclasses import replace
@@ -202,9 +203,19 @@ class HybridRetriever:
                 valid.append(h)
         candidates = valid
         counts["source_valid"] = len(candidates)
-        hits = candidates[:max(0, k)]
-        for h in candidates[max(0, k):]:
-            reject(h, "delivery_limit")
+        hits, seen = [], set()
+        for h in candidates:
+            # Only identical text within a source is redundant; distinct values and
+            # cross-file attribution must remain available for comparisons.
+            key = (h.document_id, h.context,
+                   " ".join(re.sub(r"(?<=\w)-\n(?=\w)", "", h.text).split()))
+            if key in seen:
+                reject(h, "duplicate_passage")
+            elif len(hits) >= max(0, k):
+                reject(h, "delivery_limit")
+            else:
+                seen.add(key)
+                hits.append(h)
         counts["delivered"] = len(hits)
         snapshot("delivered", hits, max(0, k))
         self._diagnostics.set({"strategy": self.settings.retrieval_strategy, "fusion": self.settings.fusion,

@@ -18,5 +18,5 @@ def require_sharing_consent(settings: Settings, workspace: dict[str, Any]) -> No
             409,
             "document_consent_required",
             "Sharing document excerpts with the cloud model is off for this workspace. "
-            "Turn on “Allow sharing” to ask questions about your documents.",
+            "Turn on “Allow sharing” in Settings to ask questions about your documents.",
         )

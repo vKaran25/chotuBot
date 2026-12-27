@@ -63,7 +63,7 @@ describe("App with files", () => {
   it("adding a file in a new chat creates the chat and its file space, then questions use the file", async () => {
     const calls = mockFetch((url, init) => {
       if (url === "/api/sessions" && init?.method === "POST") return { status: 201, body: { ...SUMMARY, message_count: 0 } };
-      if (url === "/api/workspaces" && init?.method === "POST") return { status: 201, body: { ...CHAT_WS, sharing: { allowed: false, updated_at: null } } };
+      if (url === "/api/workspaces" && init?.method === "POST") return { status: 201, body: CHAT_WS };
       if (url === `/api/workspaces/${WSID}/consent`) return { body: CHAT_WS };
       if (url === "/api/documents" && init?.method === "POST") return { status: 201, body: DOC };
       if (url === "/api/chat") return { body: CHAT_RES };
@@ -80,9 +80,8 @@ describe("App with files", () => {
       name: `chat:${SID}`, owner_session_id: SID,
     });
     expect(calls.some((c) => c.url === `/api/workspaces/${WSID}/consent`)).toBe(false);
-    expect(screen.getByText("Indexed locally. Cloud sharing is off.")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Allow sharing" }));
-    expect(calls.find((c) => c.url === `/api/workspaces/${WSID}/consent`)?.body).toEqual({ allowed: true });
+    expect(screen.queryByText("Cloud sharing allowed for this file space.")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Revoke sharing" })).not.toBeInTheDocument();
     expect((calls.find((c) => c.url === "/api/documents")?.body as FormData).get("workspace_id")).toBe(WSID);
 
     await user.type(screen.getByLabelText("Message"), "How long does the battery last?");
@@ -142,11 +141,11 @@ describe("App with files", () => {
     expect(screen.queryByRole("list", { name: "Attached files" })).not.toBeInTheDocument();
   });
 
-  it("shows partial extraction, preserves successful uploads and requires explicit sharing and revocation", async () => {
+  it("shows partial extraction, preserves uploads and allows revocation in Settings", async () => {
     const calls = mockFetch((url, init) => {
       if (url === "/api/sessions" && init?.method === "POST") return { status: 201, body: SUMMARY };
       if (url === "/api/workspaces" && init?.method === "POST") return {
-        status: 201, body: { ...CHAT_WS, sharing: { allowed: false, updated_at: null } },
+        status: 201, body: CHAT_WS,
       };
       if (url === `/api/workspaces/${WSID}/consent`) {
         return { body: { ...CHAT_WS, sharing: { allowed: JSON.parse(init?.body as string).allowed, updated_at: "now" } } };
@@ -172,11 +171,13 @@ describe("App with files", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("broken.pdf: No readable text");
     expect(screen.getByRole("button", { name: "Remove partial.pdf" })).toBeInTheDocument();
     expect(calls.filter((call) => call.url.endsWith("/consent"))).toHaveLength(0);
-    await user.click(screen.getByRole("button", { name: "Allow sharing" }));
+    expect(screen.queryByRole("button", { name: "Revoke sharing" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Settings" }));
     await user.click(await screen.findByRole("button", { name: "Revoke sharing" }));
     await waitFor(() => expect(screen.getByRole("button", { name: "Allow sharing" })).toBeEnabled());
+    await user.click(screen.getByRole("button", { name: "Allow sharing" }));
     expect(calls.filter((call) => call.url.endsWith("/consent")).map((call) => call.body))
-      .toEqual([{ allowed: true }, { allowed: false }]);
+      .toEqual([{ allowed: false }, { allowed: true }]);
   });
 
   it("deleting a chat leaves owned-file cleanup to the backend", async () => {
