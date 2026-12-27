@@ -22,7 +22,7 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 DATASET = ROOT / "evals/datasets/golden_v2.jsonl"
 META = DATASET.with_suffix(".meta.json")
-SOURCE_DIR = ROOT / "3_ques_dataset"
+SOURCE_DIR = ROOT / "evals/fixtures/private"
 GRADES = {"pass", "fail", "pending"}
 
 
@@ -477,8 +477,8 @@ def main(argv=None):
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("check", help="Validate dataset structure, hashes and existing sources offline.")
     execute = commands.add_parser("run", help="Create an isolated evaluation workspace and capture replies.")
-    execute.add_argument("--agents-pdf", type=Path, help="Default: discover the 30-page PDF in 3_ques_dataset.")
-    execute.add_argument("--ostep-pdf", type=Path, help="Default: discover the 38-page PDF in 3_ques_dataset.")
+    execute.add_argument("--agents-pdf", type=Path, help="Default: discover the 30-page PDF in evals/fixtures/private.")
+    execute.add_argument("--ostep-pdf", type=Path, help="Default: discover the 38-page PDF in evals/fixtures/private.")
     execute.add_argument("--base-url", default="http://127.0.0.1:8765")
     execute.add_argument("--out", type=Path, required=True)
     execute.add_argument("--ids", help="Optional comma-separated IDs for a small smoke run.")

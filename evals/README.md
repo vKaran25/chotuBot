@@ -247,10 +247,10 @@ if `python` does not refer to your configured environment.
 
 Start the app normally. Use the **exact 30-page agents PDF** and **38-page
 combined OSTEP extract** supplied in chat, not a newer guide or the full book.
-Put both files in **`3_ques_dataset/`** at the repository root. Original
-filenames are fine: the runner identifies the 30- and 38-page PDFs automatically.
-This folder's files are ignored by Git except its README. The original PDFs
-have not been recreated from the pasted text.
+Put both files in **`evals/fixtures/private/`**. Original filenames are fine:
+the runner identifies the 30- and 38-page PDFs automatically. This folder is
+ignored by Git except its README. The original PDFs have not been recreated
+from the pasted text.
 
 ```powershell
 python -B evals/run_rag.py run `
