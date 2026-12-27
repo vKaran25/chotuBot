@@ -6,9 +6,10 @@ interface Props {
   usage: UsageSummary | null;
   onClose: () => void;
   onSave: (body: { model: string }) => Promise<string | null>;
+  sharing?: { allowed: boolean; busy: boolean; onToggle: () => Promise<void> };
 }
 
-export default function SettingsPanel({ settings, usage, onClose, onSave }: Props) {
+export default function SettingsPanel({ settings, usage, onClose, onSave, sharing }: Props) {
   const [msg, setMsg] = useState<string | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -39,6 +40,13 @@ export default function SettingsPanel({ settings, usage, onClose, onSave }: Prop
         <p className="muted pad">Loading…</p>
       ) : (
         <div className="panel-body">
+          {sharing && <section>
+            <h3>Document sharing</h3>
+            <p>Document excerpts are sent to your selected model when answering file questions. Sharing is enabled by default.</p>
+            <button type="button" disabled={sharing.busy} onClick={() => void sharing.onToggle()}>
+              {sharing.busy ? "Updating sharing…" : sharing.allowed ? "Revoke sharing" : "Allow sharing"}
+            </button>
+          </section>}
           <section>
             <h3>API key ({settings.provider})</h3>
             <p>

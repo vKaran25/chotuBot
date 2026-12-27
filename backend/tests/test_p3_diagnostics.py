@@ -38,6 +38,7 @@ def test_request_includes_retrieval_and_distinguishes_local_refusal(settings, mo
 
 def test_rejected_requests_are_diagnosed_without_usage(settings):
     client, factory = make_client(settings)
+    client.put("/api/workspaces/default/consent", json={"allowed": False})
     for payload, code in [({"message": ""}, "invalid_request"),
                           ({"message": "private", "use_documents": True}, "document_consent_required")]:
         response = client.post("/api/chat", json=payload)

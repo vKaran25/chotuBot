@@ -34,6 +34,13 @@ class IndexManager:
     def _dir(self, ws: str) -> Path:
         return self.root / ws
 
+    def _remember(self, ws, entry):
+        # The caller holds _lock; dict insertion order supplies a four-workspace LRU.
+        self._cache.pop(ws, None)
+        self._cache[ws] = entry
+        while len(self._cache) > 4:
+            self._cache.pop(next(iter(self._cache)))
+
     def set_version(self, version: str) -> None:
         with self._lock:
             if self.version != version:
@@ -61,7 +68,7 @@ class IndexManager:
                     "generation": generation, "checksum": hashlib.sha256(data).hexdigest(),
                     "ids_checksum": hashlib.sha256(json.dumps(ids).encode()).hexdigest()}
             _atomic_write(d / "ids.json", json.dumps(meta).encode())
-            self._cache[ws] = (index, list(ids), generation)
+            self._remember(ws, (index, list(ids), generation))
 
     def _load(self, ws: str, generation: str | None = None) -> tuple[faiss.Index, list[str], str | None] | None:
         d = self._dir(ws)
@@ -98,7 +105,7 @@ class IndexManager:
                 entry = self._load(ws, generation)
                 if entry is None:
                     return None
-                self._cache[ws] = entry
+            self._remember(ws, entry)
         index, ids, _ = entry
         if not ids or k <= 0:
             return []

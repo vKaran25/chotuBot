@@ -84,9 +84,10 @@ def test_workspaces_and_consent(nim):
     r = c.get("/api/workspaces").json()
     assert r["consent_required"] is True
     assert r["workspaces"] == [{"id": "default", "name": "Default", "created_at": r["workspaces"][0]["created_at"],
-                                "document_count": 0, "sharing": {"allowed": False, "updated_at": None}}]
+                                "document_count": 0, "sharing": {"allowed": True, "updated_at": None}}]
     w = c.post("/api/workspaces", json={"name": "  Research "})
     assert w.status_code == 201 and w.json()["name"] == "Research"
+    assert w.json()["sharing"]["allowed"] is True
     assert err(c.post("/api/workspaces", json={"name": "RESEARCH"}))["code"] == "workspace_name_taken"
     for body in ({"name": ""}, {"name": "   "}, {"name": "x" * 61}, {"name": "a", "extra": 1}, {}):
         assert c.post("/api/workspaces", json=body).status_code == 422
@@ -96,7 +97,9 @@ def test_workspaces_and_consent(nim):
         assert c.put("/api/workspaces/default/consent", json=body).status_code == 422
     off = c.put("/api/workspaces/default/consent", json={"allowed": False}).json()
     assert off["sharing"]["allowed"] is False and off["sharing"]["updated_at"] >= on["sharing"]["updated_at"]
-    assert c.get("/api/workspaces").json()["workspaces"][1]["sharing"]["allowed"] is False
+    scopes = {scope["id"]: scope for scope in c.get("/api/workspaces").json()["workspaces"]}
+    assert scopes["default"]["sharing"]["allowed"] is False
+    assert scopes[w.json()["id"]]["sharing"]["allowed"] is True
     for bad in ("f" * 32, "Not-An-Id"):
         r = c.put(f"/api/workspaces/{bad}/consent", json={"allowed": True})
         assert r.status_code == 404 and err(r)["code"] == "workspace_not_found"
@@ -254,6 +257,7 @@ def test_workspace_isolation_for_retrieval_and_citations(demo):
 def test_consent_required_on_cloud_provider_and_nothing_is_sent_or_stored(nim, tmp_db):
     c, f = nim
     upload(c, PDF)
+    c.put("/api/workspaces/default/consent", json={"allowed": False})
     before = state(c, tmp_db)
     r = c.post("/api/chat", json={"message": "How long does the Orion battery last?", "use_documents": True})
     assert r.status_code == 409 and err(r)["code"] == "document_consent_required"

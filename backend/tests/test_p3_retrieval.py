@@ -194,7 +194,7 @@ def test_P3_REQ10_invalid_reranker_output_does_not_drop_hybrid_results(client):
 
 def test_P3_REQ15_unsupported_factual_request_refuses_but_overview_uses_openings(client):
     upload(client, "# Switch\nThe switch resets the local connection.")
-    body = client.post("/api/chat", json={"message": "zebra xylophone quantum", "use_documents": True}).json()
+    body = client.post("/api/chat", json={"message": "zebra xylophone quantum in my files", "use_documents": True}).json()
     assert body["message"]["content"] == NO_EVIDENCE_REPLY and body["citations"] == []
     body = client.post("/api/chat", json={"message": "Summarize this document", "use_documents": True}).json()
     assert body["citations"] and "switch" in body["message"]["content"]
@@ -324,6 +324,7 @@ def test_P3_REQ12_consent_is_checked_before_retrieval(client, monkeypatch):
     upload(client, "ERR_AUTH_42 reset switch", "manual.txt")
     s = service(client)
     s.settings.provider = "nim"
+    s.set_consent("default", False)
     def forbidden(*args):
         pytest.fail("retrieval ran before consent")
     monkeypatch.setattr(s.retriever, "retrieve", forbidden)
@@ -366,7 +367,7 @@ def test_p3_c01_route_after_refusal(client, stream):
         assert record["request_id"] == body["request_id"]
         return body
 
-    assert ask("zebra xylophone quantum", "documents")["message"]["content"] == NO_EVIDENCE_REPLY
+    assert ask("zebra xylophone quantum in my files", "documents")["message"]["content"] == NO_EVIDENCE_REPLY
     for message in ("Hi!", "thank you"):
         reply = ask(message, "social")
         assert reply["message"]["content"] != NO_EVIDENCE_REPLY
@@ -383,6 +384,7 @@ def test_p3_c01_route_after_refusal(client, stream):
 def test_p3_c01_local_greeting_without_sharing(client, monkeypatch):
     docs = service(client)
     docs.settings.provider = "nim"
+    docs.set_consent("default", False)
     monkeypatch.setattr(docs.retriever, "retrieve", lambda *args: pytest.fail("unexpected search"))
     monkeypatch.setattr(docs.chat_service, "model_factory", lambda *args: pytest.fail("unexpected provider"))
     for message, status in [("hello", 200), ("hi, explain this file", 409)]:
@@ -398,6 +400,7 @@ def test_p3_c02_local_inventory(client, monkeypatch, stream):
 
     docs = service(client)
     docs.settings.provider = "nim"
+    docs.set_consent("default", False)
     monkeypatch.setattr(docs.retriever, "retrieve", lambda *a: pytest.fail("unexpected retrieval"))
     monkeypatch.setattr(docs.chat_service, "model_factory", lambda *a: pytest.fail("unexpected provider"))
     sid = docs.storage.create_session()["id"]
@@ -549,7 +552,7 @@ def test_p3_c04_interleaved_json_and_streaming_parity(client, monkeypatch):
     monkeypatch.setattr(docs.retriever, "retrieve", capture_search)
     a, b = scopes
     turns = [
-        (a, "zebra xylophone quantum", "documents", "fixed_refusal", "zebra xylophone quantum"),
+        (a, "zebra xylophone quantum in my files", "documents", "fixed_refusal", "zebra xylophone quantum in my files"),
         (a, "Hi!", "social", "local_reply", None),
         (a, "is there any doc in memory", "inventory", "local_reply", None),
         (a, "Explain AVL trees", "documents", "provider", "Explain AVL trees"),

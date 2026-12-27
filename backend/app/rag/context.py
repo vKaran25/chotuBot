@@ -7,6 +7,9 @@ import re
 from app.rag.config import TOP_K
 from app.rag.retriever import Hit, SearchRequest
 
+FILE_NOUN = r"(?:files?|documents?|pdfs?|attachments?|resumes?|résumés?|cvs?|stuff)"
+INDEXED_NOTICE = ("Review covers the indexed text only; PDF extraction may omit unreadable or image-only content.")
+
 
 @dataclass(frozen=True)
 class Selection:
@@ -48,27 +51,94 @@ def _neighbors(service, ws: str, hits: tuple[Hit, ...]) -> tuple[Hit, ...]:
     return _load(service, ids)
 
 
+def question_text(message: str) -> str:
+    text = " ".join(message.casefold().split()).strip(" .?!,")
+    if re.fullmatch(r"(?:hi|hey|hello)(?: there)?", text):
+        return text
+    return re.sub(r"^(?:hi|hey|hello)(?: there)?[,\s]+", "", text)
+
+
 def is_overview(message: str) -> bool:
-    text = " ".join(message.casefold().split()).strip(" .?!")
-    return bool(re.fullmatch(
-        r"(?:please )?(?:(?:give me |provide )?(?:a |an )?(?:brief |short |general )?(?:summary|overview)"
-        r"(?: of (?:this|these|the|my|all)(?: uploaded)? (?:files?|documents?|pdfs?))?"
-        r"|summari[sz]e (?:this|these|the|my|all)(?: uploaded)? (?:files?|documents?|pdfs?)"
-        r"|what (?:is|are) (?:in |inside )?(?:this |these |the |my )?(?:files?|documents?|pdfs?)(?: about)?"
-        r"|what do you see (?:in|inside) (?:this|these|the|my) (?:files?|documents?|pdfs?)"
-        r"|what (?:does|do) (?:this|these|the|my) (?:files?|documents?|pdfs?) (?:contain|cover|describe))", text))
+    text = question_text(message).replace("thsi", "this")
+    text = re.sub(r"^(?:(?:can|could|would) you |please )+", "", text)
+    reference = rf"(?:(?:this|these|the|my|all|both)(?: uploaded)? {FILE_NOUN}|this|these|it)"
+    if re.fullmatch(
+        rf"(?:(?:read(?: and)? )?(?:tell(?: me)? about|explain|describe|summari[sz]e|review|evaluate)|read) {reference}"
+        rf"|(?:give me |provide )?(?:a |an )?(?:brief |short |general )?(?:summary|overview|review)(?: of {reference})?"
+        rf"|what do you think (?:of|about) {reference}|thoughts(?: on {reference})?"
+        rf"|how can i improve {reference}|what should i improve"
+        rf"|what are the gaps in (?:my|this|the) (?:resume|résumé|cv)"
+        rf"|what (?:is|are) (?:in |inside )?(?:(?:this|these|the|my) )?{FILE_NOUN}(?: about)?"
+        rf"|what do you see (?:in|inside) {reference}"
+        rf"|what (?:does|do) {reference} (?:contain|cover|describe)", text):
+        return True
+    return False
 
 
-def select_context(service, ws: str, message: str, query: str) -> Selection | None:
+def _named_scope(documents: list[dict], message: str) -> tuple[list[dict], str | None]:
+    for quoted in re.finditer(r"""(?:"([^"\r\n]+\.(?:pdf|txt|md))"|'([^'\r\n]+\.(?:pdf|txt|md))')""",
+                              message, re.IGNORECASE):
+        filename = quoted[1] or quoted[2]
+        if not any(doc["filename"].casefold() == filename.casefold() for doc in documents):
+            return [], f"I couldn't find {filename} among the attached files. Which PDF or document should I use?"
+    named = []
+    remainder = message
+    # Longest names win: “my resume.txt” must not also select “resume.txt”.
+    for doc in sorted(documents, key=lambda doc: len(doc["filename"]), reverse=True):
+        pattern = rf"(?<!\w){re.escape(doc['filename'])}(?!\w)"
+        if re.search(pattern, remainder, re.IGNORECASE):
+            named.extend(item for item in documents if item["filename"].casefold() == doc["filename"].casefold())
+            remainder = re.sub(pattern, "", remainder, flags=re.IGNORECASE)
+    missing = re.search(r'(?<![\w.])([\w][\w .-]*?\.(?:pdf|txt|md))\b', remainder, re.IGNORECASE)
+    if missing:
+        # Unquoted prose may precede the name; keep the final token for the clarification.
+        filename = missing[1].split()[-1]
+        return [], f"I couldn't find {filename} among the attached files. Which PDF or document should I use?"
+    if len({doc["filename"].casefold() for doc in named}) != len(named):
+        return [], "Several files have that filename. Please use an unambiguous file."
+    return named, None
+
+
+def _scoped_query(query: str, documents: list[dict]) -> str:
+    """Remove only resolved file selectors, never factual/section constraints."""
+    for doc in documents:
+        pattern = rf"""(?:\b(?:in|from|of)\s+)?["']?(?<!\w){re.escape(doc["filename"])}(?!\w)["']?"""
+        query = re.sub(pattern, "", query, flags=re.IGNORECASE)
+    query = re.sub(r"^\s*according to\s*(?:[,;:]|$)\s*", "", query, flags=re.IGNORECASE)
+    return " ".join(query.split()).strip(" ,;:")
+
+
+def _complete_review(service, ws: str, doc: dict, message: str) -> Selection | None:
+    from app.agent.graph import system_prompt
+    from app.rag.answer import DocumentTurn
+
+    hits = []
+    positions = _positions(service, ws, doc["id"])
+    for start in range(0, len(positions), TOP_K):
+        ids = [row["id"] for row in positions[start:start + TOP_K]]
+        batch = _load(service, ids)
+        if len(batch) != len(ids):
+            return None
+        for hit in batch:
+            hits.append(hit)
+            turn = DocumentTurn(hits, service.settings.provider, message, notice=INDEXED_NOTICE)
+            if turn.input_characters(system_prompt(False)) > turn.input_limit:
+                return None
+    return Selection(tuple(hits), INDEXED_NOTICE) if hits else None
+
+
+def select_context(service, ws: str, message: str, query: str, *, allow_overview: bool = True) -> Selection | None:
     documents = service.store.list_documents(ws)
-    named = [doc for doc in documents if re.search(
-        rf"(?<!\w){re.escape(doc['filename'])}(?!\w)", message, re.IGNORECASE)]
+    named, error = _named_scope(documents, message)
+    if error:
+        return Selection(clarification=error)
     text = " ".join(message.casefold().split())
     adjacent = bool(re.search(r"\b(?:adjacent|neighboring|neighbouring|surrounding) (?:pages?|passages?|context)\b", text))
-    page_match = re.search(r"\bpages?\s+(\d+)(?:\s*[-–]\s*(\d+))?\b", text)
+    page_match = re.search(r"\bpages?\s+(\d+)(?:\s*(?:[-–]|\bto\b|\bthrough\b)\s*(\d+))?\b", text)
     if page_match:
         if (len(re.findall(r"\bpages?\s+\d+", text)) > 1
-                or re.match(r"\s*(?:,|and)\s*\d+", text[page_match.end():])):
+                or re.match(r"\s*(?:,|and|until|up to|[/—–;-]|\.{1,2})\s*\d+", text[page_match.end():])
+                or re.match(r"\s*(?:to|through)\b", text[page_match.end():])):
             return Selection(clarification="Please request one page or a single contiguous page range at a time.")
         pdfs = [doc for doc in (named or documents) if doc["file_type"] == "pdf"]
         if len(pdfs) != 1:
@@ -103,6 +173,10 @@ def select_context(service, ws: str, message: str, query: str) -> Selection | No
 
     comparing = bool(re.search(r"\bcompar(?:e|ison)|\bdifferences? between\b", text))
     if comparing:
+        if not named and re.search(r"\bboth(?: files| documents| pdfs)?\b", text):
+            if len(documents) != 2:
+                return Selection(clarification="Which two files should I compare? Please include their filenames.")
+            named = documents
         if not named:
             topics = re.fullmatch(r"(?:please )?compare (.+?) (?:and|with|versus|vs\.?) (.+?)[.!?]?", query,
                                   re.IGNORECASE)
@@ -122,7 +196,7 @@ def select_context(service, ws: str, message: str, query: str) -> Selection | No
         topic = query
         for doc in named:
             topic = re.sub(re.escape(doc["filename"]), "", topic, flags=re.IGNORECASE)
-        topic = re.sub(r"\b(?:compare|comparison|differences?|between|and|versus|vs|with|on|of|the|files?)\b",
+        topic = re.sub(r"\b(?:compare|comparison|differences?|between|and|versus|vs|with|on|of|the|both|documents?|pdfs?|files?)\b",
                        " ", topic, flags=re.IGNORECASE).strip(" .?!,:\"' ")
         sides = []
         if not topic:
@@ -137,17 +211,28 @@ def select_context(service, ws: str, message: str, query: str) -> Selection | No
                                       "it is not a complete review of either file.")
 
     # Filename-only/global summaries use an evenly spaced source sample, including the end.
-    summary = is_overview(message)
-    if named and re.fullmatch(r"\s*(?:please\s+)?summari[sz]e\s+.+[.!?]?\s*", message, re.IGNORECASE):
+    summary = allow_overview and is_overview(message)
+    if allow_overview and named:
         remainder = message
+        without_names = message
         for doc in named:
-            remainder = re.sub(re.escape(doc["filename"]), "", remainder, flags=re.IGNORECASE)
-        summary = bool(re.fullmatch(r"\s*(?:please\s+)?summari[sz]e(?:\s|[\"'.,!?]|\band\b)*",
-                                    remainder, re.IGNORECASE))
+            remainder = re.sub(re.escape(doc["filename"]), "this file", remainder, flags=re.IGNORECASE)
+            without_names = re.sub(re.escape(doc["filename"]), "", without_names, flags=re.IGNORECASE)
+        summary = any(is_overview(value.replace('"', "").replace("'", ""))
+                      for value in (remainder, without_names)) or bool(re.fullmatch(
+            r"\s*(?:please\s+)?summari[sz]e\s+this file(?:\s+and\s+this file)*[.!?]?\s*", remainder,
+            re.IGNORECASE))
     if summary:
         scoped = named or documents
         if not scoped:
             return Selection(clarification="There are no indexed files to summarize in this workspace.")
+        plural = bool(re.search(r"\b(?:all|both|these|files|documents|pdfs|attachments|resumes|cvs)\b", text))
+        if not named and len(scoped) > 1 and not plural:
+            return Selection(clarification="Which file should I review? Please include its filename, or say all files.")
+        if len(scoped) == 1:
+            complete = _complete_review(service, ws, scoped[0], message)
+            if complete is not None:
+                return complete
         total = sum(doc["chunk_count"] for doc in scoped)
         selected_docs = scoped[:TOP_K]
         ids = []
@@ -179,7 +264,10 @@ def select_context(service, ws: str, message: str, query: str) -> Selection | No
     if named:
         if sum(doc["filename"].casefold() == named[0]["filename"].casefold() for doc in documents) > 1:
             return Selection(clarification="Several files have that filename. Rename the source or use an unambiguous file.")
-        evidence = service.search(SearchRequest(ws, query, 2 if adjacent else TOP_K, frozenset({named[0]["id"]})))
+        search_text = _scoped_query(query, named)
+        if not search_text.strip(" .?!"):
+            return Selection(clarification="What would you like to know about this file?")
+        evidence = service.search(SearchRequest(ws, search_text, 2 if adjacent else TOP_K, frozenset({named[0]["id"]})))
         return Selection(_neighbors(service, ws, evidence.hits), "Requested neighboring passages are separate sources."
                          ) if adjacent else Selection(evidence.hits)
     if adjacent:

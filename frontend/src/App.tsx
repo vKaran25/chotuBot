@@ -53,14 +53,17 @@ export default function App() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draftKey, setDraftKey] = useState(0);
+  const deletedChats = useRef(new Set<string>());
   const [uiByChat, setUiByChat] = useState<Record<string, ConversationUi>>({});
   const [appError, setAppError] = useState<UiError | null>(null);
   const uiKey = activeId ?? `new:${draftKey}`;
   const { input, pending, error, streamText, fileError, uploading } = uiByChat[uiKey] ?? EMPTY_UI;
   const updateUi = (patch: Partial<ConversationUi>) =>
-    setUiByChat((all) => ({ ...all, [uiKey]: { ...(all[uiKey] ?? EMPTY_UI), ...patch } }));
+    setUiByChat((all) => deletedChats.current.has(uiKey) ? all
+      : ({ ...all, [uiKey]: { ...(all[uiKey] ?? EMPTY_UI), ...patch } }));
   const setInput = (value: string | ((current: string) => string)) =>
     setUiByChat((all) => {
+      if (deletedChats.current.has(uiKey)) return all;
       const current = all[uiKey] ?? EMPTY_UI;
       return { ...all, [uiKey]: { ...current, input: typeof value === "function" ? value(current.input) : value } };
     });
@@ -83,7 +86,7 @@ export default function App() {
   const [sharingAllowed, setSharingAllowed] = useState(false);
   const [sharingBusy, setSharingBusy] = useState(false);
   const [cleanupPending, setCleanupPending] = useState(0);
-  const [citations, setCitations] = useState<Record<string, Citation[]>>({});
+  const [citations, setCitations] = useState<Record<string, Record<string, Citation[]>>>({});
   const loadToken = useRef(0); // ignores responses for a conversation the user already left
   const shownChat = useRef<string | null>(null); // chat whose files are on screen
   const messagesRef = useRef<HTMLDivElement>(null);
@@ -111,7 +114,8 @@ export default function App() {
 
   const refreshSessions = useCallback(async () => {
     try {
-      setSessions(await api.listSessions());
+      const list = await api.listSessions();
+      setSessions(list.filter((session) => !deletedChats.current.has(session.id)));
     } catch (e) {
       setAppError(toUiError(e));
     }
@@ -136,7 +140,9 @@ export default function App() {
   const loadCitations = async (sessionId: string, token: number) => {
     try {
       const map = await api.sessionCitations(sessionId);
-      if (map && typeof map === "object" && token === loadToken.current) setCitations((c) => ({ ...c, ...map }));
+      if (map && typeof map === "object" && token === loadToken.current && !deletedChats.current.has(sessionId)) {
+        setCitations((c) => ({ ...c, [sessionId]: map }));
+      }
     } catch {
       /* citations are optional */
     }
@@ -144,11 +150,16 @@ export default function App() {
 
   const loadChatFiles = async (sessionId: string, token: number) => {
     setFileState("resolving");
-    setUiByChat((all) => ({ ...all, [sessionId]: { ...(all[sessionId] ?? EMPTY_UI), fileError: null } }));
+    setUiByChat((all) => {
+      if (deletedChats.current.has(sessionId)) return all;
+      const previous = all[sessionId] ?? EMPTY_UI;
+      return { ...all, [sessionId]: { ...previous,
+        fileError: previous.fileError?.startsWith("Could not resolve attached files:") ? null : previous.fileError } };
+    });
     try {
       const ws = await findChatWorkspace(sessionId);
       const docs = ws ? await api.listDocuments(ws.id) : [];
-      if (token !== loadToken.current) return;
+      if (token !== loadToken.current || deletedChats.current.has(sessionId)) return;
       setChatWs(ws?.id ?? null);
       setSharingAllowed(ws?.sharing.allowed ?? false);
       setFiles(docs.map(attachment));
@@ -187,6 +198,7 @@ export default function App() {
   };
 
   const selectSession = async (id: string) => {
+    if (deletedChats.current.has(id)) return;
     const token = ++loadToken.current;
     setSidebarOpen(false);
     setAppError(null);
@@ -270,7 +282,9 @@ export default function App() {
     void refreshSettingsAndUsage();
     void refreshSessions();
     const cited = res.citations;
-    if (cited?.length) setCitations((c) => ({ ...c, [res.request_id]: cited }));
+    if (deletedChats.current.has(res.session_id)) return;
+    if (cited?.length) setCitations((c) => ({ ...c,
+      [res.session_id]: { ...c[res.session_id], [res.request_id]: cited } }));
     if (!here()) return; // user switched conversations meanwhile; it is saved and listed
     if (streamed) {
       // Keep the streamed answer on screen (as the final, cleaned-up text) until the saved chat reloads.
@@ -303,12 +317,15 @@ export default function App() {
     let sid = activeId;
     let ws = chatWs;
     const finishUpload = () => setUiByChat((all) => {
-      const next = { ...all, [uiKey]: { ...(all[uiKey] ?? EMPTY_UI), uploading: false } };
-      if (sid) next[sid] = { ...(next[sid] ?? EMPTY_UI), uploading: false };
+      if (sid && deletedChats.current.has(sid)) return all;
+      const next = { ...all };
+      if (next[uiKey]) next[uiKey] = { ...next[uiKey], uploading: false };
+      if (sid && next[sid]) next[sid] = { ...next[sid], uploading: false };
       return next;
     });
     const fileFailure = (message: string) => setUiByChat((all) => {
       const key = sid ?? uiKey;
+      if (deletedChats.current.has(key)) return all;
       return { ...all, [key]: { ...(all[key] ?? EMPTY_UI), fileError: message } };
     });
     try {
@@ -322,7 +339,11 @@ export default function App() {
         loadToken.current++;
         setActiveId(sid);
         shownChat.current = sid;
-        setUiByChat((all) => ({ ...all, [sid!]: { ...(all[sid!] ?? EMPTY_UI), uploading: true } }));
+        setUiByChat((all) => {
+          const next = { ...all, [sid!]: { ...(all[uiKey] ?? EMPTY_UI), uploading: true } };
+          delete next[uiKey];
+          return next;
+        });
         void refreshSessions();
       }
       if (!ws) {
@@ -334,15 +355,16 @@ export default function App() {
         }
       }
     } catch (e) {
+      fileFailure(toUiError(e).message);
       if (token === loadToken.current || shownChat.current === sid) {
         setFileState("failed");
-        fileFailure(toUiError(e).message);
       }
       finishUpload();
       return;
     }
     const failures: string[] = [];
     for (const [i, file] of chosen.entries()) {
+      if (deletedChats.current.has(sid)) break;
       const key = `adding-${Date.now()}-${i}`;
       const here = () => shownChat.current === sid;
       if (here()) setFiles((f) => [...f, { key, name: file.name, uploading: true }]);
@@ -354,11 +376,9 @@ export default function App() {
             : f.some((x) => x.key === d.id) ? f : [...f, added];
         });
       } catch (e) {
-        if (here()) {
-          setFiles((f) => f.filter((x) => x.key !== key));
-          failures.push(`${file.name}: ${toUiError(e).message}`);
-          fileFailure(failures.join("; "));
-        }
+        if (here()) setFiles((f) => f.filter((x) => x.key !== key));
+        failures.push(`${file.name}: ${toUiError(e).message}`);
+        fileFailure(failures.join("; "));
       }
     }
     if (shownChat.current === sid) setFileState("ready");
@@ -412,7 +432,18 @@ export default function App() {
         return;
       }
     }
-    if (target.id === activeId) newChat();
+    deletedChats.current.add(target.id);
+    if (target.id === shownChat.current) newChat();
+    setUiByChat((all) => {
+      const next = { ...all };
+      delete next[target.id];
+      return next;
+    });
+    setCitations((all) => {
+      const next = { ...all };
+      delete next[target.id];
+      return next;
+    });
     setSessions((list) => list.filter((s) => s.id !== target.id));
     setPendingDelete(null);
     setDeleting(false);
@@ -506,7 +537,7 @@ export default function App() {
                 <h2 className="sr-only">{m.role === "user" ? "You" : "Assistant"}</h2>
                 <AttachmentList files={messageFiles.get(m.id)} onRemoveFile={(key) => void removeFile(key)} />
                 {m.role === "assistant" ? (
-                  <MessageBody text={m.content} citations={m.request_id ? citations[m.request_id] : undefined} />
+                  <MessageBody text={m.content} citations={activeId && m.request_id ? citations[activeId]?.[m.request_id] : undefined} />
                 ) : (
                   <p className="msg-text">{m.content}</p>
                 )}
@@ -542,14 +573,6 @@ export default function App() {
           {cleanupPending > 0 && <p className="notice" role="status">
             {cleanupPending} local file cleanup operation(s) pending. Restart retries cleanup; deleted sources are not searchable.
           </p>}
-          {chatWs && files.some((file) => !file.uploading) && (
-            <div className="notice">
-              <span>{sharingAllowed ? "Cloud sharing allowed for this file space." : "Indexed locally. Cloud sharing is off."}</span>{" "}
-              <button type="button" disabled={sharingBusy} onClick={() => void toggleSharing()}>
-                {sharingBusy ? "Updating sharing…" : sharingAllowed ? "Revoke sharing" : "Allow sharing"}
-              </button>
-            </div>
-          )}
           {uploading ? <p className="notice" role="status">Adding and indexing files locally…</p>
             : fileState === "resolving" && <p className="notice" role="status">Resolving attached files…</p>}
           {fileState === "failed" && activeId && (
@@ -584,7 +607,8 @@ export default function App() {
       {settingsOpen && (
         <>
           <div className="scrim show" onClick={closeSettings} aria-hidden="true" />
-          <SettingsPanel settings={settings} usage={usage} onClose={closeSettings} onSave={saveSettings} />
+          <SettingsPanel settings={settings} usage={usage} onClose={closeSettings} onSave={saveSettings}
+            sharing={chatWs ? { allowed: sharingAllowed, busy: sharingBusy, onToggle: toggleSharing } : undefined} />
         </>
       )}
     </div>
