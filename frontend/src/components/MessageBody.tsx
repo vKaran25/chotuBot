@@ -5,7 +5,22 @@ import remarkGfm from "remark-gfm";
 import type { Citation } from "../types";
 import CitationList from "./CitationList";
 
-const PLUGINS = [remarkGfm];
+function tableLineBreaks() {
+  const visit = (node: Root | RootContent) => {
+    if (node.type === "tableCell") {
+      node.children.forEach((child, index) => {
+        if (child.type === "html" && /^<br\s*\/?>$/i.test(child.value)) {
+          node.children[index] = { type: "break" };
+        }
+      });
+    } else if ("children" in node) {
+      node.children.forEach(visit);
+    }
+  };
+  return visit;
+}
+
+const PLUGINS = [remarkGfm, tableLineBreaks];
 const LITERAL = /\$\$[\s\S]*?\$\$|(?<!\\)\$[^\n$]*?(?<!\\)\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\b[\w.]+(?:\[[^\]\n]*\])+|=\s*\[\s*[-+\d.,\s]+\]|\b(?:range|interval)\s+\[[^\]\n]+\]/gi;
 
 function stripProseMarkers(text: string, numbers: Set<string>) {
@@ -58,7 +73,7 @@ function MessageBody({ text, citations }: { text: string; citations?: Citation[]
     <>
       <div className="md">
         <Markdown
-          remarkPlugins={sources ? [remarkGfm, [stripCitationMarkers, { citations: sources, originalText: text }]] : PLUGINS}
+          remarkPlugins={sources ? [...PLUGINS, [stripCitationMarkers, { citations: sources, originalText: text }]] : PLUGINS}
           components={COMPONENTS}
         >
           {text}
